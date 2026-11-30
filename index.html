@@ -456,8 +456,8 @@ function render(){
  $('#view').innerHTML=({home:vHome,arm:vArm,out:vOut,prof:vProf})[tab]();
 }
 function vHome(){
- const d=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
- let h=`<div class="sub" style="text-transform:capitalize">${d}</div><h1>Hola${P().nombre?', '+esc(P().nombre):''}</h1>`;
+ let d=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(new Date());d=d[0].toUpperCase()+d.slice(1);
+ let h=`<div class="sub">${d}</div><h1>Hola${P().nombre?', '+esc(P().nombre):''}</h1>`;
  const wx=wxToday();
  h+=wx?`<div class="sub">${Math.round(wx.min)}°–${Math.round(wx.max)}° · ${TEMPS[wx.t]}${wx.rain?' · probable lluvia':''}</div>`:`<button class="chip" data-act="wxHome" style="margin-top:8px">☀︎ Ver el tiempo de hoy</button>`;
  if(!isStandalone()&&/iPhone|iPad|iPod/.test(navigator.userAgent))h+=`<div class="notice"><b>Instálala para no perder datos:</b> en Safari toca Compartir (□↑) → «Añadir a pantalla de inicio» y ábrela desde el icono.</div>`;
@@ -536,7 +536,7 @@ function vGuardados(){
 function vHistorial(){
  const e=[];S.outfits.forEach(o=>(o.worn||[]).forEach(d=>e.push({d,o})));e.sort((a,b)=>b.d.localeCompare(a.d));
  if(!e.length)return`<div class="empty-state">Cuando pulses «Lo llevo hoy», el outfit aparecerá aquí con su fecha.</div>`;
- return`<div class="card list">${e.map(({d,o})=>`<div class="li" style="cursor:default"><div class="tx"><div style="font-weight:600;text-transform:capitalize">${fmtDate(d)}</div><div class="sub">${esc(OCC[o.occ]?.n||'')}</div></div><div class="row">${SLOTS.map(s=>o.pieces[s]&&byId(o.pieces[s])).filter(Boolean).slice(0,4).map(i=>`<div class="mini" style="width:38px;height:38px" data-act="open" data-id="${i.id}">${thumb(i)}</div>`).join('')}</div></div>`).join('')}</div>`;
+ return`<div class="card list">${e.map(({d,o})=>`<div class="li" style="cursor:default"><div class="tx"><div style="font-weight:600">${(x=>x[0].toUpperCase()+x.slice(1))(fmtDate(d))}</div><div class="sub">${esc(OCC[o.occ]?.n||'')}</div></div><div class="row">${SLOTS.map(s=>o.pieces[s]&&byId(o.pieces[s])).filter(Boolean).slice(0,4).map(i=>`<div class="mini" style="width:38px;height:38px" data-act="open" data-id="${i.id}">${thumb(i)}</div>`).join('')}</div></div>`).join('')}</div>`;
 }
 function vValorar(){
  let h=`<p class="sub" style="margin:10px 0 0">Hazte una foto con el outfit y pide una valoración. Se centra en la ropa, nunca en el físico.</p>`;
