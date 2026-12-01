@@ -21,7 +21,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
 a{color:inherit}
 #view{padding:calc(var(--sat) + 14px) 18px calc(var(--sab) + 100px);max-width:640px;margin:0 auto}
-h1{font-size:30px;letter-spacing:-.02em;margin:4px 0 2px;font-weight:700}
+h1{font-size:32px;letter-spacing:-.01em;margin:4px 0 2px;font-weight:600;font-family:ui-serif,"New York",Georgia,serif}
+.serif{font-family:ui-serif,"New York",Georgia,serif}
 h2{font-size:20px;letter-spacing:-.01em;margin:26px 0 12px;font-weight:650}
 .sub{color:var(--mut);font-size:14px}
 .card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -45,7 +46,7 @@ h2{font-size:20px;letter-spacing:-.01em;margin:26px 0 12px;font-weight:650}
 .dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none;display:inline-block}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .it{background:var(--card);border-radius:var(--r);overflow:hidden;text-align:left;display:block;width:100%}
-.ph{aspect-ratio:1;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ph{aspect-ratio:4/5;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover}
 .ph svg{width:70%;height:70%}
 .it .t{padding:10px 12px 12px}
@@ -72,7 +73,7 @@ textarea.in{height:84px;padding:12px 14px;resize:vertical}
 #toast{position:fixed;left:50%;bottom:calc(var(--sab) + 104px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90%;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
 .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin:14px 0 6px}
-.seg button{flex:1;height:36px;border-radius:10px;font-size:14px;font-weight:500;color:var(--mut)}
+.seg button{flex:1;height:36px;border-radius:10px;font-size:13px;padding:0 2px;font-weight:500;color:var(--mut)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .look{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pc{background:var(--soft);border-radius:14px;position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
@@ -114,6 +115,25 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 .steps{margin:8px 0 0;padding-left:20px;font-size:14px}
 .steps li{margin:4px 0}
 .small{font-size:13px}
+.hero-card{background:#141414;color:#fff;border-radius:22px;padding:14px 16px 16px;margin-top:16px;cursor:pointer;display:block;width:100%;text-align:left}
+.collage{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:6px;height:190px;margin-bottom:14px}
+.collage>div{background:#262626;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.collage>div:first-child{grid-row:1/3}
+.collage img{width:100%;height:100%;object-fit:cover}.collage svg{width:70%;height:70%}
+.big{font-family:ui-serif,"New York",Georgia,serif;font-size:28px;line-height:1.1}
+.op{font-size:12px;opacity:.6}
+.collrow{display:flex;gap:10px;overflow-x:auto;margin:14px -18px 0;padding:2px 18px;scrollbar-width:none}
+.collrow::-webkit-scrollbar{display:none}
+.cc{flex:none;width:108px;text-align:left}
+.cc .cv{width:108px;height:136px;border-radius:16px;background:var(--soft);overflow:hidden;display:flex;align-items:center;justify-content:center;border:2px solid transparent}
+.cc.on .cv{border-color:var(--ink)}
+.cc .cv img{width:100%;height:100%;object-fit:cover}.cc .cv svg{width:70%;height:70%}
+.cc .nm{font-size:13px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc .ct{font-size:12px;color:var(--mut)}
+.day{background:var(--card);border-radius:var(--r);padding:12px;margin-bottom:12px}
+.day.today{box-shadow:0 0 0 2px var(--ink)}
+.look.sm{grid-template-columns:repeat(4,1fr);gap:6px}
+.look.sm .tag{display:none}
 </style>
 </head>
 <body>
@@ -169,6 +189,7 @@ const FORML={1:'Muy informal',2:'Informal',3:'Casual arreglado',4:'Arreglado',5:
 const AJUSTES=['Oversize','Regular','Slim'];
 const DEFAULT_COLLS=['Casual diario','Gimnasio y deporte','Elegante','Salir de fiesta','Streetwear','Verano','Invierno','Viajes'];
 const OCC={
+ libre:{n:'Libre (solo que quede bien)',f:null,st:[]},
  diario:{n:'Día a día',f:2,st:['Casual','Streetwear','Minimalista']},
  trabajo:{n:'Trabajo / clase',f:3.2,st:['Minimalista','Formal','Casual']},
  cita:{n:'Cita',f:3.2,st:['Elegante','Minimalista','Casual']},
@@ -181,7 +202,9 @@ const TEMPS={frio:'Frío',templado:'Templado',calor:'Calor'};
 const SEASON_OF={frio:'Invierno',templado:'Entretiempo',calor:'Verano'};
 const SLOTS=['outer','mid','top','full','bottom','shoes','acc'];
 const SLOTN={outer:'Capa exterior',mid:'Capa media',top:'Arriba',full:'Prenda entera',bottom:'Abajo',shoes:'Calzado',acc:'Complemento'};
-const SORTS=[['recent','Recientes'],['uso','Más usadas'],['olvido','Menos usadas'],['precio','Precio'],['nombre','Nombre']];
+const SORTS=[['recent','Recientes'],['uso','Más usadas'],['olvido','Menos usadas'],['valor','Valor'],['precio','Precio pagado'],['nombre','Nombre']];
+const eur0=n=>Number(n).toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+function valueStats(){const v=S.items.filter(i=>i.valor!=null),p=S.items.filter(i=>i.precio!=null);return{val:v.reduce((a,i)=>a+i.valor,0),nVal:v.length,paid:p.reduce((a,i)=>a+i.precio,0),nPaid:p.length}}
 
 /* ========== siluetas ========== */
 const LS='M32 16 L43 12 Q50 19 57 12 L68 16 L84 28 L90 76 L80 78 L72 42 L72 88 L28 88 L28 42 L20 78 L10 76 L16 28 Z';
@@ -247,7 +270,7 @@ const saveMeta=()=>put('kv',S.meta);
 const saveProf=()=>put('kv',S.prof);
 let tab='home';
 const UI={arm:{q:'',coll:null,cat:null,color:null,estilo:null,temp:null,sort:'recent'},ofSeg:'crear',pfSeg:'perfil'};
-const OB={occ:'diario',temp:'templado',style:null,rain:false,cur:null,locks:{},focus:null};
+const OB={occ:'libre',temp:'templado',style:null,rain:false,cur:null,locks:{},focus:null};
 let HOME=null,FORM=null,EDITC=null,photoTarget=null;
 const RATE={occ:'diario',foto:null,result:null,busy:false};
 
@@ -302,9 +325,17 @@ function score(p,o,C){
  const wear=['outer','mid','top','full','bottom','shoes'].map(sl=>p[sl]&&byId(p[sl])).filter(Boolean);
  if(!wear.length)return{s:-99,why};
  const pr=P(),tgt=OCC[o.occ].f;
- const avg=wear.reduce((a,i)=>a+(i.form||3),0)/wear.length,fd=Math.abs(avg-tgt);
- s-=fd*2.2;s-=Math.max(0,Math.max(...wear.map(i=>Math.abs((i.form||3)-tgt)))-2)*1.5;
- if(fd<.8)why.push(`Nivel de formalidad adecuado para ${OCC[o.occ].n.toLowerCase()}.`);
+ if(tgt==null){
+  const fs=wear.map(i=>i.form||3),spread=Math.max(...fs)-Math.min(...fs);s-=Math.max(0,spread-1.5)*1.8;
+  if(spread<=2)why.push('Prendas con un nivel de formalidad coherente entre sí.');
+  const cnt={};wear.forEach(i=>(i.estilos||[]).forEach(x=>cnt[x]=(cnt[x]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  if(top&&top[1]>=Math.ceil(wear.length/2)){s+=1.5;why.push(`Todo con el mismo aire ${top[0].toLowerCase()}.`)}
+ }else{
+  const avg=wear.reduce((a,i)=>a+(i.form||3),0)/wear.length,fd=Math.abs(avg-tgt);
+  s-=fd*2.2;s-=Math.max(0,Math.max(...wear.map(i=>Math.abs((i.form||3)-tgt)))-2)*1.5;
+  if(fd<.8)why.push(`Nivel de formalidad adecuado para ${OCC[o.occ].n.toLowerCase()}.`);
+ }
+ if(o.avoid)wear.forEach(i=>{const n=o.avoid[i.id]||0;if(n)s-=(grp(i)==='shoes'?.8:2.4)*n});
  const nn=[...new Set(wear.map(i=>i.color).filter(c=>COL[c]&&!COL[c].neu))];
  if(nn.length===0){s+=2;why.push('Base de colores neutros: combinación segura y fácil de llevar.')}
  else if(nn.length===1){s+=3;why.push(`Un solo color protagonista (${COL[nn[0]].n.toLowerCase()}) equilibrado con neutros.`)}
@@ -370,6 +401,24 @@ function swapSlot(sl){
  cur.pieces[sl]=list[(i+1)%list.length];
  if(!cur.pieces[sl])delete OB.locks[sl];
  cur.why=score(cur.pieces,o,C).why;
+}
+/* ========== semana ========== */
+const WK={occ:'libre',temp:null};
+const ymdOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function mondayOf(off){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*off);return ymdOf(d)}
+function addDays(ymd,n){const[y,m,d]=ymd.split('-').map(Number);return ymdOf(new Date(y,m-1,d+n,12))}
+function dayName(ymd){const[y,m,d]=ymd.split('-').map(Number);const n=new Date(y,m-1,d,12).toLocaleDateString('es-ES',{weekday:'long'});return n[0].toUpperCase()+n.slice(1)}
+function dayMonth(ymd){const[y,m,d]=ymd.split('-').map(Number);return new Date(y,m-1,d,12).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}
+async function genWeek(off){
+ const avoid={},days=[];
+ for(let k=0;k<7;k++){const r=generate({occ:WK.occ,temp:WK.temp,avoid:{...avoid}});days.push(r?{pieces:r.pieces,why:r.why,occ:WK.occ,temp:WK.temp}:null);if(r)SLOTS.forEach(sl=>{const id=r.pieces[sl];if(id)avoid[id]=(avoid[id]||0)+1})}
+ S.week={id:'week',start:mondayOf(off),occ:WK.occ,temp:WK.temp,days};await put('kv',S.week);
+}
+async function regenDay(k){
+ const w=S.week,avoid={};
+ w.days.forEach((d,j)=>{if(d)SLOTS.forEach(sl=>{const id=d.pieces[sl];if(id)avoid[id]=(avoid[id]||0)+(j===k?.6:1)})});
+ const r=generate({occ:w.occ,temp:w.temp,avoid,surprise:true});
+ if(r){w.days[k]={pieces:r.pieces,why:r.why,occ:w.occ,temp:w.temp};await put('kv',w)}
 }
 function tipsFor(o){
  const t=[],p=o.pieces;
@@ -441,7 +490,7 @@ function liHTML(i,right){return`<button class="li" data-act="open" data-id="${i.
 function lookHTML(o,where){
  const ed=where==='ob',p=o.pieces;
  const slots=['outer','mid',p.full?'full':'top',...(p.full?[]:['bottom']),'shoes','acc'];
- return`<div class="look">${slots.map(sl=>{
+ return`<div class="look${where==='week'?' sm':''}">${slots.map(sl=>{
   const it=p[sl]&&byId(p[sl]);
   if(!it)return(ed&&['outer','mid','acc'].includes(sl))?`<button class="pc empty" data-act="swap" data-s="${sl}">+ ${SLOTN[sl]}</button>`:'';
   const lk=ed&&OB.locks[sl]===it.id;
@@ -461,6 +510,8 @@ function vHome(){
  const wx=wxToday();
  h+=wx?`<div class="sub">${Math.round(wx.min)}°–${Math.round(wx.max)}° · ${TEMPS[wx.t]}${wx.rain?' · probable lluvia':''}</div>`:`<button class="chip" data-act="wxHome" style="margin-top:8px">☀︎ Ver el tiempo de hoy</button>`;
  if(!isStandalone()&&/iPhone|iPad|iPod/.test(navigator.userAgent))h+=`<div class="notice"><b>Instálala para no perder datos:</b> en Safari toca Compartir (□↑) → «Añadir a pantalla de inicio» y ábrela desde el icono.</div>`;
+ if(S.items.length){const rc=[...S.items].sort((a,b)=>(b.ts||0)-(a.ts||0)),pics=[...rc.filter(i=>i.foto),...rc.filter(i=>!i.foto)].slice(0,3),v=valueStats();
+  h+=`<button class="hero-card" data-act="tab" data-tab="arm"><div class="collage">${[0,1,2].map(k=>`<div>${pics[k]?thumb(pics[k]):''}</div>`).join('')}</div><div class="row between" style="align-items:flex-end"><div><div class="op">Tu armario</div><div class="big">${S.items.length} prenda${S.items.length>1?'s':''}</div></div><div style="text-align:right">${v.nVal?`<div class="big">${eur0(v.val)}</div><div class="op">valor estimado${v.nVal<S.items.length?` (${v.nVal} de ${S.items.length})`:''}</div>`:`<div class="op">Añade el valor de tus<br>prendas para ver cuánto vale</div>`}</div></div></button>`}
  if(!S.items.length)return h+`<div class="card" style="margin-top:20px;text-align:center;padding:28px 18px"><div style="width:90px;margin:0 auto 10px">${svgFor('camiseta','beige')}</div><h2 style="margin:6px 0">Empieza tu armario</h2><p class="sub">Añade tus prendas con una foto o solo eligiendo tipo y color. Con una parte de arriba, una de abajo y un calzado ya puedes generar outfits.</p><button class="btn full" data-act="add">Añadir primera prenda</button></div>`;
  h+='<h2>Outfit de hoy</h2>';
  const o={occ:'diario',temp:wx?.t||seasonTemp(),rain:!!wx?.rain};
@@ -488,7 +539,7 @@ function filteredItems(){
   return true;
  });
  const lastUse=i=>(i.usos||[]).slice(-1)[0]||'0000';
- const so={recent:(a,b)=>(b.created||'').localeCompare(a.created||'')||(b.ts||0)-(a.ts||0),uso:(a,b)=>(b.usos||[]).length-(a.usos||[]).length,olvido:(a,b)=>lastUse(a).localeCompare(lastUse(b)),precio:(a,b)=>(b.precio||0)-(a.precio||0),nombre:(a,b)=>a.nombre.localeCompare(b.nombre,'es')}[f.sort];
+ const so={recent:(a,b)=>(b.created||'').localeCompare(a.created||'')||(b.ts||0)-(a.ts||0),uso:(a,b)=>(b.usos||[]).length-(a.usos||[]).length,olvido:(a,b)=>lastUse(a).localeCompare(lastUse(b)),precio:(a,b)=>(b.precio||0)-(a.precio||0),valor:(a,b)=>(b.valor??b.precio??0)-(a.valor??a.precio??0),nombre:(a,b)=>a.nombre.localeCompare(b.nombre,'es')}[f.sort];
  return r.sort(so);
 }
 function gridHTML(list){
@@ -499,16 +550,18 @@ function collCover(c){const it=byId(c.cover)||S.items.find(i=>(i.colls||[]).incl
 function vArm(){
  const f=UI.arm,list=filteredItems();
  const nf=['cat','color','estilo','temp'].filter(k=>f[k]).length;
- let h=`<div class="row between"><h1>Armario</h1><button class="btn sec sm" data-act="filters">Filtros${nf?' · '+nf:''}</button></div><div class="sub">${S.items.length} prendas</div>`;
+ let h=`<div class="row between"><h1>Armario</h1><button class="btn sec sm" data-act="filters">Filtros${nf?' · '+nf:''}</button></div><div class="sub">${S.items.length} prendas${valueStats().nVal?' · '+eur0(valueStats().val)+' de valor':''}</div>`;
  h+=`<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="q" type="search" placeholder="Buscar por nombre, marca, color…" value="${esc(f.q)}" autocomplete="off"></div>`;
- h+=`<div class="chips scroll" style="margin-top:12px"><button class="chip ${!f.coll?'on':''}" data-act="coll" data-id="">Todo</button>${S.colls.map(c=>`<button class="chip ${f.coll===c.id?'on':''}" data-act="coll" data-id="${c.id}">${esc(c.name)}</button>`).join('')}<button class="chip" data-act="newColl">+ Nueva</button></div>`;
+ const allPic=[...S.items].sort((a,b)=>(b.ts||0)-(a.ts||0)).find(i=>i.foto)||S.items[S.items.length-1];
+ h+=`<div class="collrow"><button class="cc ${!f.coll?'on':''}" data-act="coll" data-id=""><div class="cv">${allPic?thumb(allPic):''}</div><div class="nm">Todo</div><div class="ct">${S.items.length} prendas</div></button>${S.colls.map(c=>{const n=S.items.filter(i=>(i.colls||[]).includes(c.id)).length;return`<button class="cc ${f.coll===c.id?'on':''}" data-act="coll" data-id="${c.id}"><div class="cv">${collCover(c)||'<span class="sub small">vacía</span>'}</div><div class="nm">${esc(c.name)}</div><div class="ct">${n} prenda${n===1?'':'s'}</div></button>`}).join('')}<button class="cc" data-act="newColl"><div class="cv" style="font-size:30px;color:var(--mut)">+</div><div class="nm">Nueva</div></button></div>`;
  if(f.coll){const c=S.colls.find(x=>x.id===f.coll);if(c)h+=`<div class="collhead"><div class="mini" style="width:56px;height:56px">${collCover(c)}</div><div style="flex:1"><div style="font-weight:650;font-size:18px">${esc(c.name)}</div><div class="sub">${list.length} prendas</div></div><button class="btn sec sm" data-act="editColl" data-id="${c.id}">Editar</button></div>`}
  h+=`<div class="grid" id="armGrid" style="margin-top:14px">${gridHTML(list)}</div>`;
  return h;
 }
 function vOut(){
- let h=`<h1>Outfits</h1>`+seg('ofSeg',[['crear','Crear'],['guardados','Guardados'],['historial','Historial'],['valorar','Valorar']]);
+ let h=`<h1>Outfits</h1>`+seg('ofSeg',[['crear','Crear'],['semana','Semana'],['guardados','Guardados'],['historial','Historial'],['valorar','Valorar']]);
  if(UI.ofSeg==='crear')h+=vCrear();
+ else if(UI.ofSeg==='semana')h+=vSemana();
  else if(UI.ofSeg==='guardados')h+=vGuardados();
  else if(UI.ofSeg==='historial')h+=vHistorial();
  else h+=vValorar();
@@ -526,6 +579,18 @@ function vCrear(){
   const t=tipsFor(OB.cur);
   h+=`<div class="card" style="margin-top:16px">${lookHTML(OB.cur,'ob')}<div class="sub small" style="margin-top:8px">🔓 fija una prenda · ⇄ cámbiala por otra</div><ul class="why">${OB.cur.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${t.length?`<ul class="tips">${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="row wrap" style="margin-top:14px"><button class="btn sm" data-act="save" data-w="ob">${OB.cur.savedId?'Guardar cambios':'Guardar'}</button><button class="btn sec sm" data-act="wear" data-w="ob">Lo llevo hoy</button></div></div>`;
  }
+ return h;
+}
+function vSemana(){
+ if(!WK.temp)WK.temp=OB.temp;
+ const w=S.week,td=today();
+ let h=`<div class="field"><span class="lbl">Tipo de semana</span><div class="chips scroll">${Object.entries(OCC).map(([k,v])=>chip('wk','occ',k,v.n,WK.occ===k)).join('')}</div></div><div class="field"><span class="lbl">Tiempo</span><div class="chips">${Object.entries(TEMPS).map(([k,v])=>chip('wk','temp',k,v,WK.temp===k)).join('')}</div></div>`;
+ if(!canGen({occ:WK.occ,temp:WK.temp}))return h+`<div class="card">Para planificar la semana te falta ${missing({occ:WK.occ,temp:WK.temp}).join(', ')}.<div style="margin-top:12px"><button class="btn sm" data-act="add">Añadir prenda</button></div></div>`;
+ h+=`<div class="row"><button class="btn" style="flex:1" data-act="genWeek" data-o="0">Planificar esta semana</button><button class="btn sec" style="flex:1" data-act="genWeek" data-o="1">La que viene</button></div>`;
+ if(!w)return h+`<div class="empty-state">Genera 7 outfits de lunes a domingo, intentando no repetir prendas. Luego puedes cambiar cualquier día.</div>`;
+ h+=`<h2>Semana del ${dayMonth(w.start)} al ${dayMonth(addDays(w.start,6))}</h2><div class="sub" style="margin:-6px 0 12px">${esc(OCC[w.occ]?.n||'')} · ${esc(TEMPS[w.temp]||'')}</div>`;
+ w.days.forEach((d,k)=>{const date=addDays(w.start,k),isT=date===td,ok=d&&validOutfit(d);
+  h+=`<div class="day ${isT?'today':''}"><div class="row between"><div><b>${dayName(date)}</b> <span class="sub">${dayMonth(date)}${isT?' · hoy':''}</span></div><div class="row"><button class="btn sec sm" data-act="wkDay" data-k="${k}">⇄ Otro</button>${isT&&ok?`<button class="btn sm" data-act="wear" data-w="week" data-id="${k}">Lo llevo</button>`:''}</div></div>${ok?`<div style="margin-top:10px">${lookHTML(d,'week')}</div>`:'<div class="sub" style="margin-top:8px">Sin outfit: toca «Otro».</div>'}</div>`});
  return h;
 }
 function vGuardados(){
@@ -574,6 +639,8 @@ function vStats(){
  const cpu=it.filter(i=>i.precio&&(i.usos||[]).length).map(i=>({i,v:i.precio/i.usos.length})).sort((a,b)=>a.v-b.v);
  const byCatAvg={};priced.forEach(i=>{const k=CAT[i.cat]?.n||i.cat;(byCatAvg[k]=byCatAvg[k]||[]).push(i.precio)});
  let h=`<div class="kpis" style="margin-top:12px"><div class="kpi"><b>${it.length}</b><span>prendas</span></div><div class="kpi"><b>${priced.length?eur(spent).replace(/,00/,''):'—'}</b><span>gastado (${priced.length}/${it.length} con precio)</span></div><div class="kpi"><b>${it.reduce((a,i)=>a+(i.usos||[]).length,0)}</b><span>usos registrados</span></div></div>`;
+ {const v=valueStats();h+=`<h2>Valor del armario</h2><div class="card"><dl class="kv"><dt>Valor estimado</dt><dd>${v.nVal?eur(v.val):'—'}</dd><dt>Pagado</dt><dd>${v.nPaid?eur(v.paid):'—'}</dd>${v.nVal&&v.nPaid?`<dt>Diferencia</dt><dd>${(v.val-v.paid>=0?'+':'')+eur(v.val-v.paid)}</dd>`:''}</dl><p class="sub small" style="margin:10px 0 0">Valor: ${v.nVal} de ${it.length} prendas, estimado por ti. Pagado: ${v.nPaid} de ${it.length}, precios que has introducido.</p></div>`;
+ const topV=it.filter(i=>i.valor!=null).sort((a,b)=>b.valor-a.valor).slice(0,5);if(topV.length)h+=`<h2>Las que más valen</h2><div class="card list">${topV.map(i=>liHTML(i,eur(i.valor))).join('')}</div>`}
  h+=`<h2>Por tipo</h2><div class="card">${bars(count(i=>CAT[i.cat]?.n).slice(0,8),k=>esc(k))}</div>`;
  h+=`<h2>Por color</h2><div class="card">${bars(count(i=>i.color).slice(0,8),k=>`<span class="dot" style="background:${bgOf(k)};vertical-align:-2px"></span> ${esc(COL[k]?.n||k)}`)}</div>`;
  const est=count(i=>i.estilos||[]);if(est.length)h+=`<h2>Por estilo</h2><div class="card">${bars(est,k=>esc(k))}</div>`;
@@ -590,7 +657,7 @@ function vDatos(){
  <h2>Pedir ayuda a una IA (gratis)</h2><div class="card"><p class="small" style="margin:0 0 12px">Copia tu armario y pégalo en Claude o ChatGPT para pedir ideas o valoraciones sin gastar nada.</p><button class="btn sec sm" data-act="copyOutfits">Copiar armario + petición</button></div>
  <h2>IA dentro de la app (opcional)</h2><div class="card"><p class="small" style="margin:0 0 10px">Con una clave de Anthropic (console.anthropic.com) la app puede rellenar la ficha desde la foto y valorar tus outfits. Cada uso cuesta fracciones de céntimo. La clave se guarda solo en este móvil y no va en las copias.</p><div class="field" style="margin:10px 0"><label>Clave API</label><input class="in" type="password" data-pk="apiKey" value="${esc(p.apiKey||'')}" placeholder="sk-ant-…" autocomplete="off"></div><div class="field" style="margin:10px 0"><label>Modelo</label><input class="in" data-pk="model" value="${esc(p.model||'')}" placeholder="claude-haiku-5-5"></div></div>
  <h2>Zona peligrosa</h2><button class="btn danger full" data-act="wipe">Borrar todos los datos</button>
- <p class="sub small" style="text-align:center;margin-top:24px">Armario · v1</p>`;
+ <p class="sub small" style="text-align:center;margin-top:24px">Armario · v2</p>`;
 }
 
 /* ========== hojas (fichas, formularios) ========== */
@@ -600,7 +667,7 @@ const sheetOpen=()=>!$('#sheet').classList.contains('hidden');
 const autoName=f=>{if(!f.cat)return'Nombre de la prenda';const c=CAT[f.cat].n.split(' /')[0];if(!f.color||(f.cat==='vaqueros'&&f.color==='vaquero'))return c;return`${c} en ${COL[f.color].n.toLowerCase().split(' /')[0]}`};
 function openForm(item){
  FORM=item?JSON.parse(JSON.stringify(item)):{estado:'Bueno',form:3,colls:(tab==='arm'&&UI.arm.coll)?[UI.arm.coll]:[],estilos:[],temporadas:[]};
- if(item){FORM._formT=true;FORM._colT=true;FORM.precio=item.precio??''}
+ if(item){FORM._formT=true;FORM._colT=true;FORM.precio=item.precio??'';FORM.valor=item.valor??''}
  renderForm(false);
 }
 function renderForm(keep=true){
@@ -620,6 +687,7 @@ function renderForm(keep=true){
  <div class="field"><span class="lbl" id="formLbl">Formalidad: ${FORML[f.form]}</span><input type="range" min="1" max="5" step="1" value="${f.form}" data-fk="form"></div>
  <div class="field"><span class="lbl">Colecciones</span><div class="chips">${S.colls.map(c=>chip('ftog','colls',c.id,c.name,(f.colls||[]).includes(c.id))).join('')}</div></div>
  <div class="two"><div class="field"><label>Precio pagado (€)</label><input class="in" inputmode="decimal" data-fk="precio" value="${esc(f.precio??'')}"></div><div class="field"><label>Fecha de compra</label><input class="in" type="date" data-fk="fecha" value="${esc(f.fecha||'')}"></div></div>
+ <div class="field"><label>Valor actual / reventa (€) · estimado por ti</label><input class="in" inputmode="decimal" data-fk="valor" value="${esc(f.valor??'')}" placeholder="¿Por cuánto la venderías hoy?"></div>
  <div class="field"><span class="lbl">Estado</span><div class="chips">${ESTADOS.map(e=>chip('fset','estado',e,e,f.estado===e)).join('')}</div></div>
  <div class="field"><label>Enlace de la tienda (opcional)</label><input class="in" type="url" data-fk="url" value="${esc(f.url||'')}" placeholder="https://"></div>
  <div class="field"><label>Notas</label><textarea class="in" data-fk="notas">${esc(f.notas||'')}</textarea></div>
@@ -627,8 +695,8 @@ function renderForm(keep=true){
 }
 async function saveForm(){
  const f=FORM;if(!f.cat){toast('Elige el tipo de prenda');return}if(!f.color){toast('Elige el color principal');return}
- const pr=String(f.precio??'').trim()===''?null:parseFloat(String(f.precio).replace(',','.'));
- const it={id:f.id||uid(),cat:f.cat,color:f.color,color2:f.color2||null,nombre:(f.nombre||'').trim()||autoName(f),marca:(f.marca||'').trim(),talla:(f.talla||'').trim(),estilos:f.estilos||[],temporadas:f.temporadas||[],form:+f.form||CAT[f.cat].f,colls:f.colls||[],precio:(pr===null||isNaN(pr))?null:pr,fecha:f.fecha||'',estado:f.estado||'Bueno',url:(f.url||'').trim(),notas:(f.notas||'').trim(),foto:f.foto||null,usos:f.usos||[],created:f.created||today(),ts:f.ts||Date.now()};
+ const num=x=>{if(String(x??'').trim()==='')return null;const n=parseFloat(String(x).replace(',','.'));return isNaN(n)?null:n};const pr=num(f.precio),va=num(f.valor);
+ const it={id:f.id||uid(),cat:f.cat,color:f.color,color2:f.color2||null,nombre:(f.nombre||'').trim()||autoName(f),marca:(f.marca||'').trim(),talla:(f.talla||'').trim(),estilos:f.estilos||[],temporadas:f.temporadas||[],form:+f.form||CAT[f.cat].f,colls:f.colls||[],precio:pr,valor:va,fecha:f.fecha||'',estado:f.estado||'Bueno',url:(f.url||'').trim(),notas:(f.notas||'').trim(),foto:f.foto||null,usos:f.usos||[],created:f.created||today(),ts:f.ts||Date.now()};
  try{await put('items',it)}catch(e){toast('No se pudo guardar: '+(e?.message||'sin espacio'));return}
  const idx=S.items.findIndex(i=>i.id===it.id);if(idx>=0)S.items[idx]=it;else S.items.push(it);
  closeSheet();toast(idx>=0?'Cambios guardados':'Prenda añadida');render();
@@ -636,7 +704,7 @@ async function saveForm(){
 function openItem(id){
  const i=byId(id);if(!i)return;
  const n=(i.usos||[]).length,last=(i.usos||[]).slice(-1)[0];
- const rows=[['Color',COL[i.color]?.n+(i.color2?' / '+COL[i.color2].n:'')],['Talla',i.talla],['Estilo',(i.estilos||[]).join(', ')],['Temporada',(i.temporadas||[]).join(', ')],['Formalidad',FORML[i.form]],['Estado',i.estado],['Precio pagado',i.precio!=null?eur(i.precio):''],['Fecha de compra',i.fecha?fmtDate(i.fecha):''],['Usos',n?n+(n>1?' veces':' vez'):'Ninguno todavía'],['Última vez',last?fmtDate(last):''],['Coste por uso',i.precio&&n?eur(i.precio/n)+' (estimado)':''],['Colecciones',(i.colls||[]).map(c=>S.colls.find(x=>x.id===c)?.name).filter(Boolean).join(', ')],['Añadida',fmtDate(i.created)]].filter(r=>r[1]);
+ const rows=[['Color',COL[i.color]?.n+(i.color2?' / '+COL[i.color2].n:'')],['Talla',i.talla],['Estilo',(i.estilos||[]).join(', ')],['Temporada',(i.temporadas||[]).join(', ')],['Formalidad',FORML[i.form]],['Estado',i.estado],['Precio pagado',i.precio!=null?eur(i.precio):''],['Valor actual (estimado)',i.valor!=null?eur(i.valor):''],['Diferencia',i.valor!=null&&i.precio!=null?(i.valor-i.precio>=0?'+':'')+eur(i.valor-i.precio):''],['Fecha de compra',i.fecha?fmtDate(i.fecha):''],['Usos',n?n+(n>1?' veces':' vez'):'Ninguno todavía'],['Última vez',last?fmtDate(last):''],['Coste por uso',i.precio&&n?eur(i.precio/n)+' (estimado)':''],['Colecciones',(i.colls||[]).map(c=>S.colls.find(x=>x.id===c)?.name).filter(Boolean).join(', ')],['Añadida',fmtDate(i.created)]].filter(r=>r[1]);
  const url=/^https?:\/\//i.test(i.url||'')?i.url:'';
  openSheet(`<div class="row between"><div class="sub">${esc(CAT[i.cat]?.n)}</div><button class="btn sec sm" data-act="close">Cerrar</button></div>
  <div class="hero">${thumb(i)}</div><h2 style="margin:0">${esc(i.nombre)}</h2>${i.marca?`<div class="sub">${esc(i.marca)}</div>`:''}
@@ -664,7 +732,7 @@ function openCollEdit(){
 }
 
 /* ========== acciones de outfits ========== */
-function outfitObj(w,id){return w==='ob'?OB.cur:w==='home'?HOME:S.outfits.find(o=>o.id===id)}
+function outfitObj(w,id){return w==='ob'?OB.cur:w==='home'?HOME:w==='week'?S.week?.days[+id]:S.outfits.find(o=>o.id===id)}
 async function persistOutfit(o,saved){
  let rec=o.savedId?S.outfits.find(x=>x.id===o.savedId):(o.created&&S.outfits.includes(o)?o:null);
  if(!rec){rec={id:uid(),pieces:{},occ:o.occ,temp:o.temp,saved:false,worn:[],created:new Date().toISOString()};S.outfits.push(rec);o.savedId=rec.id}
@@ -677,6 +745,7 @@ async function wearOutfit(w,id){
  const o=outfitObj(w,id);if(!o)return;const rec=await persistOutfit(o,false),td=today();
  if(!rec.worn.includes(td))rec.worn.push(td);await put('outfits',rec);
  for(const s of SLOTS){const it=byId(rec.pieces[s]);if(it){it.usos=it.usos||[];if(!it.usos.includes(td)){it.usos.push(td);await put('items',it)}}}
+ if(w==='week')await put('kv',S.week);
  toast('Anotado: lo llevas hoy');render();
 }
 async function markUsed(id){const it=byId(id),td=today();if(!it)return;it.usos=it.usos||[];if(it.usos.includes(td)){toast('Ya estaba marcada hoy');return}it.usos.push(td);await put('items',it);toast('Uso anotado');openItem(id);render()}
@@ -686,6 +755,7 @@ async function deleteItem(id){
  for(const o of S.outfits){let ch=false;for(const s of SLOTS)if(o.pieces[s]===id){o.pieces[s]=null;ch=true}if(ch)await put('outfits',o)}
  for(const c of S.colls)if(c.cover===id){c.cover=null;await put('colls',c)}
  if(OB.focus===id)OB.focus=null;for(const s in OB.locks)if(OB.locks[s]===id)delete OB.locks[s];
+ if(S.week){S.week.days.forEach(d=>{if(d)SLOTS.forEach(sl=>{if(d.pieces[sl]===id)d.pieces[sl]=null})});await put('kv',S.week)}
  if(!validOutfit(OB.cur))OB.cur=null;if(!validOutfit(HOME))HOME=null;
  closeSheet();toast('Prenda eliminada');render();
 }
@@ -760,6 +830,9 @@ const ACT={
  copyOutfits:()=>copyText(promptOutfits()),
  ptog:async d=>{const a=S.prof[d.k]=S.prof[d.k]||[];const i=a.indexOf(d.v);i>=0?a.splice(i,1):a.push(d.v);if(d.k==='colFav'&&i<0)S.prof.colAvoid=(S.prof.colAvoid||[]).filter(x=>x!==d.v);if(d.k==='colAvoid'&&i<0)S.prof.colFav=(S.prof.colFav||[]).filter(x=>x!==d.v);await saveProf();render()},
  pset:async d=>{S.prof[d.k]=S.prof[d.k]===d.v?null:d.v;await saveProf();render()},
+ wk:d=>{WK[d.k]=d.v;render()},
+ genWeek:async d=>{await genWeek(+d.o);toast('Semana planificada');render()},
+ wkDay:async d=>{await regenDay(+d.k);render()},
  export:()=>exportData(),
  import:()=>$('#fileImp').click(),
  wipe:()=>wipe()
@@ -786,7 +859,7 @@ document.addEventListener('change',async e=>{
 async function init(){
  try{db=await idbOpen()}catch(e){$('#view').innerHTML='<div class="empty-state">No se pudo abrir el almacenamiento del navegador. Si estás en modo privado, ábrela en modo normal.</div>';return}
  [S.items,S.outfits,S.colls]=await Promise.all([all('items'),all('outfits'),all('colls')]);
- (await all('kv')).forEach(o=>{if(o.id==='profile')S.prof=o;if(o.id==='meta')S.meta=o});
+ (await all('kv')).forEach(o=>{if(o.id==='profile')S.prof=o;if(o.id==='meta')S.meta=o;if(o.id==='week')S.week=o});
  if(!S.meta.init){for(const[i,n]of DEFAULT_COLLS.entries()){const c={id:uid()+i,name:n,order:i,cover:null};S.colls.push(c);await put('colls',c)}S.meta.init=true;await saveMeta()}
  S.colls.sort((a,b)=>(a.order??0)-(b.order??0));
  OB.temp=wxToday()?.t||seasonTemp();OB.rain=!!wxToday()?.rain;
