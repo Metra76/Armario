@@ -842,91 +842,189 @@ const DAILY=[
  {id:'add2',t:'Añade 2 prendas',ev:'add',n:2,c:20,ic:'＋'},
  {id:'share1',t:'Comparte un outfit',ev:'share',n:1,c:15,ic:'↗'},
  {id:'plan1',t:'Planifica un día de la semana',ev:'plan',n:1,c:10,ic:'🗓'},
- {id:'forgot1',t:'Ponte una prenda olvidada',ev:'forgot',n:1,c:25,ic:'🕸'}];
+ {id:'forgot1',t:'Ponte una prenda olvidada',ev:'forgot',n:1,c:25,ic:'🕸'},
+ {id:'photo1',t:'Añade una prenda con foto',ev:'photo',n:1,c:20,ic:'📷'},
+ {id:'wish1',t:'Apunta algo en tu lista de deseos',ev:'wish',n:1,c:10,ic:'🎁'},
+ {id:'color1',t:'Ponte algo de color (no neutro)',ev:'wearColor',n:1,c:20,ic:'🎨'},
+ {id:'surp2',t:'Usa «Sorpréndeme» 2 veces',ev:'surprise',n:2,c:10,ic:'🎲'},
+ {id:'trip1d',t:'Prepara los outfits de un viaje',ev:'trip',n:1,c:25,ic:'🧳'}];
+const WEEKLY=[
+ {id:'w_wear5',t:'Registra lo que llevas 5 días',ev:'wear',n:5,c:100,ic:'🔥'},
+ {id:'w_plan7',t:'Planifica 7 días',ev:'plan',n:7,c:80,ic:'🗓'},
+ {id:'w_add5',t:'Añade 5 prendas',ev:'add',n:5,c:90,ic:'＋'},
+ {id:'w_share3',t:'Comparte 3 outfits',ev:'share',n:3,c:90,ic:'↗'},
+ {id:'w_forgot3',t:'Rescata 3 prendas olvidadas',ev:'forgot',n:3,c:120,ic:'🕸'},
+ {id:'w_save3',t:'Guarda 3 outfits',ev:'save',n:3,c:60,ic:'★'},
+ {id:'w_gen15',t:'Genera 15 outfits',ev:'gen',n:15,c:50,ic:'✨'},
+ {id:'w_photo3',t:'Añade 3 prendas con foto',ev:'photo',n:3,c:80,ic:'📷'},
+ {id:'w_color3',t:'Ponte algo de color 3 días',ev:'wearColor',n:3,c:90,ic:'🎨'}];
+const MONTHLY=[
+ {id:'m_wear20',t:'Registra lo que llevas 20 días',ev:'wear',n:20,c:400,ic:'👑'},
+ {id:'m_add15',t:'Añade 15 prendas',ev:'add',n:15,c:300,ic:'＋'},
+ {id:'m_share8',t:'Comparte 8 outfits',ev:'share',n:8,c:250,ic:'↗'},
+ {id:'m_forgot8',t:'Rescata 8 prendas olvidadas',ev:'forgot',n:8,c:300,ic:'🕸'},
+ {id:'m_trip1',t:'Prepara un viaje',ev:'trip',n:1,c:150,ic:'🧳'},
+ {id:'m_plan20',t:'Planifica 20 días',ev:'plan',n:20,c:250,ic:'🗓'}];
+const PERIODS={d:{list:DAILY,n:3,key:()=>today(),f:'daily'},w:{list:WEEKLY,n:3,key:()=>mondayOf(0),f:'weekly'},m:{list:MONTHLY,n:2,key:()=>today().slice(0,7),f:'monthly'}};
+const savedN=()=>S.outfits.filter(o=>o.saved).length,photoN=()=>S.items.filter(i=>i.foto).length;
 const ACHS=[
- {id:'it10',t:'10 prendas en tu armario',c:40,ok:()=>S.items.length>=10,pr:()=>[S.items.length,10]},
- {id:'it25',t:'25 prendas en tu armario',c:80,ok:()=>S.items.length>=25,pr:()=>[S.items.length,25]},
- {id:'it50',t:'50 prendas en tu armario',c:150,ok:()=>S.items.length>=50,pr:()=>[S.items.length,50]},
- {id:'ph10',t:'10 prendas con foto',c:50,ok:()=>S.items.filter(i=>i.foto).length>=10,pr:()=>[S.items.filter(i=>i.foto).length,10]},
- {id:'st3',t:'Racha de 3 días',c:30,ok:()=>G().streak.best>=3,pr:()=>[G().streak.best,3]},
- {id:'st7',t:'Racha de 7 días',c:80,ok:()=>G().streak.best>=7,pr:()=>[G().streak.best,7]},
- {id:'st30',t:'Racha de 30 días',c:300,ok:()=>G().streak.best>=30,pr:()=>[G().streak.best,30]},
- {id:'sv10',t:'10 outfits guardados',c:50,ok:()=>S.outfits.filter(o=>o.saved).length>=10,pr:()=>[S.outfits.filter(o=>o.saved).length,10]},
- {id:'sh1',t:'Comparte tu primer outfit',c:20,ok:()=>(G().cnt.share||0)>=1,pr:()=>[G().cnt.share||0,1]},
- {id:'wk7',t:'Planifica una semana completa',c:60,ok:()=>Object.values(S.weeks).some(w=>w.days.every(d=>d&&validOutfit(d))),pr:()=>[Math.max(0,...Object.values(S.weeks).map(w=>w.days.filter(d=>d&&validOutfit(d)).length)),7]}];
-const LEVELS=[[0,'Novato'],[100,'Con estilo'],[250,'Fashionista'],[500,'Trendsetter'],[900,'Icono'],[1500,'Leyenda'],[2500,'Mito']];
+ {id:'it10',t:'10 prendas en tu armario',c:40,v:()=>S.items.length,n:10},
+ {id:'it25',t:'25 prendas en tu armario',c:80,v:()=>S.items.length,n:25},
+ {id:'it50',t:'50 prendas en tu armario',c:150,v:()=>S.items.length,n:50},
+ {id:'it100',t:'100 prendas: armario de coleccionista',c:400,v:()=>S.items.length,n:100},
+ {id:'ph10',t:'10 prendas con foto',c:50,v:photoN,n:10},
+ {id:'ph30',t:'30 prendas con foto',c:150,v:photoN,n:30},
+ {id:'st3',t:'Racha de 3 días',c:30,v:()=>G().streak.best||0,n:3},
+ {id:'st7',t:'Racha de 7 días',c:80,v:()=>G().streak.best||0,n:7},
+ {id:'st14',t:'Racha de 14 días',c:180,v:()=>G().streak.best||0,n:14},
+ {id:'st30',t:'Racha de 30 días',c:400,v:()=>G().streak.best||0,n:30},
+ {id:'st60',t:'Racha de 60 días',c:900,v:()=>G().streak.best||0,n:60},
+ {id:'sv10',t:'10 outfits guardados',c:50,v:savedN,n:10},
+ {id:'sv30',t:'30 outfits guardados',c:150,v:savedN,n:30},
+ {id:'sh1',t:'Comparte tu primer outfit',c:20,v:()=>G().cnt.share||0,n:1},
+ {id:'sh10',t:'Comparte 10 outfits',c:120,v:()=>G().cnt.share||0,n:10},
+ {id:'wk7',t:'Planifica una semana completa',c:60,v:()=>Math.max(0,...Object.values(S.weeks).map(w=>w.days.filter(d=>d&&validOutfit(d)).length)),n:7},
+ {id:'face',t:'Ponle tu cara al muñeco',c:50,v:()=>G().cnt.face||0,n:1},
+ {id:'trip1',t:'Prepara tu primer viaje',c:60,v:()=>G().cnt.trip||0,n:1},
+ {id:'wish3',t:'3 deseos apuntados',c:40,v:()=>G().cnt.wish||0,n:3},
+ {id:'shop10',t:'Consigue 10 objetos de la tienda',c:200,v:()=>G().owned.filter(x=>!SHOPMAP[x]||SHOPMAP[x].p>0).length,n:10},
+ {id:'lvl5',t:'Llega a nivel Icono',c:300,v:()=>levelOf(G().xp).i+1,n:5}];
+const LEVELS=[[0,'Novato'],[100,'Con estilo'],[250,'Fashionista'],[500,'Trendsetter'],[900,'Icono'],[1500,'Leyenda'],[2500,'Mito'],[4000,'Influencer'],[6500,'Celebrity'],[10000,'Leyenda viva']];
+const RAR={c:['Común','#8c8c90'],r:['Raro','#2f6fd6'],e:['Épico','#7b4fd6'],l:['Legendario','#c9971c']};
+const SLOTN2={rug:'Alfombras',wallL:'Cuadros y ventanas',wallR:'Neones y relojes',shelf:'Estanterías',floorL:'Junto al armario (izquierda)',floorR:'Rincón derecho',front:'Delante',ceiling:'Techo'};
 const SHOP=[
- {id:'w_madera',k:'w',v:'madera',n:'Armario de madera',p:0},{id:'w_blanco',k:'w',v:'blanco',n:'Blanco nórdico',p:80},{id:'w_negro',k:'w',v:'negro',n:'Negro mate',p:120},{id:'w_neon',k:'w',v:'neon',n:'Neón',p:250},{id:'w_oro',k:'w',v:'oro',n:'Dorado',p:400},
- {id:'p_blanca',k:'p',v:'#ece8e2',n:'Pared blanca',p:0},{id:'p_arena',k:'p',v:'#e3d3bc',n:'Pared arena',p:60},{id:'p_salvia',k:'p',v:'#c5d0bc',n:'Verde salvia',p:60},{id:'p_noche',k:'p',v:'#2c3447',n:'Azul noche',p:100},{id:'p_ladrillo',k:'p',v:'#b0634a',n:'Ladrillo',p:150},
- {id:'f_roble',k:'f',v:'#c8a27a',n:'Suelo de roble',p:0},{id:'f_cemento',k:'f',v:'#a6a4a0',n:'Cemento',p:60},{id:'f_marmol',k:'f',v:'#ebe8e3',n:'Mármol',p:150},
- {id:'d_alfombra',k:'d',v:'alfombra',n:'Alfombra',p:50},{id:'d_planta',k:'d',v:'planta',n:'Planta',p:60},{id:'d_poster',k:'d',v:'poster',n:'Póster de bambas',p:90},{id:'d_lampara',k:'d',v:'lampara',n:'Lámpara de pie',p:80},{id:'d_espejo',k:'d',v:'espejo',n:'Espejo',p:100},{id:'d_zapatero',k:'d',v:'zapatero',n:'Banco zapatero',p:120},{id:'d_neon',k:'d',v:'neon',n:'Neón «OUTFIT»',p:200},{id:'d_estante',k:'d',v:'estante',n:'Estante de bambas',p:300},
- {id:'m_clasico',k:'m',v:'#e9e4dc',n:'Maniquí clásico',p:0},{id:'m_negro',k:'m',v:'#2e2e31',n:'Maniquí negro',p:100},{id:'m_madera',k:'m',v:'#c99a6a',n:'Maniquí de madera',p:120},{id:'m_cromo',k:'m',v:'chrome',n:'Maniquí cromado',p:250}];
-const WSTY={madera:{door:'linear-gradient(160deg,#cfab82,#a7805b)',frame:'#3a2c20',handle:'#f1e4cf',back:'#efe6da'},blanco:{door:'linear-gradient(160deg,#fdfcf9,#e7e2da)',frame:'#cfc8bd',handle:'#9d9386',back:'#f7f4ef'},negro:{door:'linear-gradient(160deg,#3b3b3e,#1c1c1e)',frame:'#0c0c0d',handle:'#caa86b',back:'#2b2b2e'},neon:{door:'linear-gradient(160deg,#1d1d25,#0e0e13)',frame:'#060608',handle:'#c8f53c',back:'#18181f',glow:1},oro:{door:'linear-gradient(160deg,#ecd08a,#b88f3c)',frame:'#5a4216',handle:'#fff4d6',back:'#f4ebd6'}};
-function G(){if(!S.game)S.game={};const g=S.game;g.id='game';g.coins??=0;g.xp??=0;g.owned??=['w_madera','p_blanca','f_roble','m_clasico'];g.eq??={w:'madera',p:'#ece8e2',f:'#c8a27a',m:'#e9e4dc'};g.decor??=[];g.cnt??={};g.streak??={last:'',n:0,best:0};g.ach??=[];g.daily??={};return g}
+ {id:'w_madera',k:'w',v:'madera',n:'Armario de madera',p:0,r:'c'},{id:'w_blanco',k:'w',v:'blanco',n:'Blanco nórdico',p:80,r:'c'},{id:'w_negro',k:'w',v:'negro',n:'Negro mate',p:150,r:'c'},{id:'w_neon',k:'w',v:'neon',n:'Neón',p:600,r:'r'},{id:'w_cristal',k:'w',v:'cristal',n:'Vitrina de cristal',p:1500,r:'e'},{id:'w_oro',k:'w',v:'oro',n:'Dorado',p:2200,r:'e'},{id:'w_led',k:'w',v:'led',n:'Sneakerhead LED',p:4000,r:'l'},
+ {id:'p_blanca',k:'p',v:'blanca',n:'Pared blanca',p:0,r:'c'},{id:'p_arena',k:'p',v:'arena',n:'Arena',p:60,r:'c'},{id:'p_salvia',k:'p',v:'salvia',n:'Verde salvia',p:60,r:'c'},{id:'p_noche',k:'p',v:'noche',n:'Azul noche',p:120,r:'c'},{id:'p_rayas',k:'p',v:'rayas',n:'Papel de rayas',p:250,r:'r'},{id:'p_metro',k:'p',v:'metro',n:'Azulejo metro',p:350,r:'r'},{id:'p_ladrillo',k:'p',v:'ladrillo',n:'Ladrillo visto',p:450,r:'r'},{id:'p_hormigon',k:'p',v:'hormigon',n:'Hormigón',p:450,r:'r'},{id:'p_paneles',k:'p',v:'paneles',n:'Paneles de madera',p:600,r:'r'},{id:'p_graffiti',k:'p',v:'graffiti',n:'Mural graffiti',p:2000,r:'e'},{id:'p_estrellas',k:'p',v:'estrellas',n:'Noche de neón',p:3500,r:'l'},
+ {id:'f_roble',k:'f',v:'roble',n:'Tarima de roble',p:0,r:'c'},{id:'f_cemento',k:'f',v:'cemento',n:'Cemento pulido',p:60,r:'c'},{id:'f_moqueta',k:'f',v:'moqueta',n:'Moqueta',p:120,r:'c'},{id:'f_marmol',k:'f',v:'marmol',n:'Mármol',p:450,r:'r'},{id:'f_ajedrez',k:'f',v:'ajedrez',n:'Baldosa ajedrez',p:700,r:'r'},{id:'f_espiga',k:'f',v:'espiga',n:'Parqué en espiga',p:1200,r:'e'},
+ {id:'d_alfombra',k:'d',slot:'rug',v:'alfombra',n:'Alfombra',p:50,r:'c',vb:'50 330 260 64'},{id:'d_redonda',k:'d',slot:'rug',v:'redonda',n:'Alfombra redonda',p:150,r:'c',vb:'90 330 180 64'},{id:'d_persa',k:'d',slot:'rug',v:'persa',n:'Alfombra persa',p:900,r:'e',vb:'40 330 280 66'},
+ {id:'d_poster',k:'d',slot:'wallL',v:'poster',n:'Póster de bambas',p:90,r:'c',vb:'14 58 78 98'},{id:'d_cuadro',k:'d',slot:'wallL',v:'cuadro',n:'Cuadro abstracto',p:350,r:'r',vb:'14 58 78 98'},{id:'d_ventana',k:'d',slot:'wallL',v:'ventana',n:'Ventana con vistas',p:800,r:'r',vb:'10 50 86 112'},{id:'d_disco',k:'d',slot:'wallL',v:'disco',n:'Disco de oro',p:1200,r:'e',vb:'14 58 78 98'},
+ {id:'d_reloj',k:'d',slot:'wallR',v:'relojp',n:'Reloj de pared',p:120,r:'c',vb:'280 52 66 56'},{id:'d_neon',k:'d',slot:'wallR',v:'neon',n:'Neón «OUTFIT»',p:300,r:'r',vb:'262 58 100 44'},{id:'d_corazon',k:'d',slot:'wallR',v:'corazon',n:'Neón corazón',p:400,r:'r',vb:'280 50 66 56'},
+ {id:'d_gorras',k:'d',slot:'shelf',v:'gorras',n:'Estante de gorras',p:300,r:'r',vb:'266 112 92 62'},{id:'d_estante',k:'d',slot:'shelf',v:'estante',n:'Estante de bambas',p:500,r:'r',vb:'266 112 92 62'},{id:'d_ledwall',k:'d',slot:'shelf',v:'ledwall',n:'Pared de bambas LED',p:3000,r:'l',vb:'264 104 94 176'},
+ {id:'d_lampara',k:'d',slot:'floorL',v:'lampara',n:'Lámpara de pie',p:80,r:'c',vb:'26 140 60 210'},{id:'d_espejo',k:'d',slot:'floorL',v:'espejo',n:'Espejo',p:100,r:'c',vb:'14 160 66 182'},{id:'d_perchero',k:'d',slot:'floorL',v:'perchero',n:'Burro de ropa',p:450,r:'r',vb:'8 170 92 172'},
+ {id:'d_planta',k:'d',slot:'floorR',v:'planta',n:'Planta',p:60,r:'c',vb:'262 220 80 125'},{id:'d_monstera',k:'d',slot:'floorR',v:'monstera',n:'Monstera gigante',p:250,r:'r',vb:'262 170 96 175'},{id:'d_tocadiscos',k:'d',slot:'floorR',v:'tocadiscos',n:'Tocadiscos',p:700,r:'r',vb:'266 240 90 105'},{id:'d_arbol',k:'d',slot:'floorR',v:'arbol',n:'Árbol de Navidad',p:300,r:'r',season:[11,0],vb:'262 160 96 185'},{id:'d_gamer',k:'d',slot:'floorR',v:'gamer',n:'Rincón gamer',p:1800,r:'e',vb:'262 190 96 155'},
+ {id:'d_zapatero',k:'d',slot:'front',v:'zapatero',n:'Banco zapatero',p:120,r:'c',vb:'4 290 94 62'},{id:'d_puf',k:'d',slot:'front',v:'puf',n:'Puf',p:90,r:'c',vb:'10 300 80 52'},
+ {id:'d_guirnalda',k:'d',slot:'ceiling',v:'guirnalda',n:'Guirnalda de luces',p:200,r:'c',vb:'0 0 360 50'},{id:'d_bola',k:'d',slot:'ceiling',v:'bola',n:'Bola de discoteca',p:900,r:'e',vb:'270 0 70 70'},
+ {id:'m_clasico',k:'m',v:'#e9e4dc',n:'Maniquí clásico',p:0,r:'c'},{id:'m_negro',k:'m',v:'#2e2e31',n:'Maniquí negro',p:150,r:'c'},{id:'m_madera',k:'m',v:'#c99a6a',n:'Maniquí de madera',p:300,r:'r'},{id:'m_cromo',k:'m',v:'chrome',n:'Maniquí cromado',p:1500,r:'e'}];
+const SHOPMAP=Object.fromEntries(SHOP.map(s=>[s.id,s]));
+const WSTY={madera:{door:'linear-gradient(160deg,#cfab82,#a7805b)',frame:'#3a2c20',handle:'#f1e4cf',back:'#efe6da'},blanco:{door:'linear-gradient(160deg,#fdfcf9,#e7e2da)',frame:'#cfc8bd',handle:'#9d9386',back:'#f7f4ef'},negro:{door:'linear-gradient(160deg,#3b3b3e,#1c1c1e)',frame:'#0c0c0d',handle:'#caa86b',back:'#2b2b2e'},neon:{door:'linear-gradient(160deg,#1d1d25,#0e0e13)',frame:'#060608',handle:'#c8f53c',back:'#18181f',glow:1},oro:{door:'linear-gradient(160deg,#f1d892,#b88f3c 60%,#e8c878)',frame:'#5a4216',handle:'#fff4d6',back:'#f4ebd6'},cristal:{door:'linear-gradient(160deg,rgba(225,240,248,.38),rgba(170,200,220,.22))',frame:'#b9c0c6',handle:'#7f878e',back:'#eef1f4',glass:1},led:{door:'linear-gradient(160deg,#141418,#050506)',frame:'#000',handle:'#c8f53c',back:'#121216',glow:1,led:1}};
+const OLDP={'#ece8e2':'blanca','#e3d3bc':'arena','#c5d0bc':'salvia','#2c3447':'noche','#b0634a':'ladrillo'},OLDF={'#c8a27a':'roble','#a6a4a0':'cemento','#ebe8e3':'marmol'},OLDD={alfombra:'rug',planta:'floorR',poster:'wallL',lampara:'floorL',espejo:'floorL',zapatero:'front',neon:'wallR',estante:'shelf'};
+function G(){if(!S.game)S.game={};const g=S.game;g.id='game';g.coins??=0;g.xp??=0;g.owned??=[];['w_madera','p_blanca','f_roble','m_clasico'].forEach(x=>{if(!g.owned.includes(x))g.owned.push(x)});g.eq??={w:'madera',p:'blanca',f:'roble',m:'#e9e4dc'};if(OLDP[g.eq.p])g.eq.p=OLDP[g.eq.p];if(OLDF[g.eq.f])g.eq.f=OLDF[g.eq.f];
+ g.slots??={};if(g.decor&&g.decor.length){g.decor.forEach(v=>{if(OLDD[v])g.slots[OLDD[v]]=v});g.decor=[]}g.decor??=[];g.cnt??={};g.streak??={last:'',n:0,best:0};g.ach??=[];g.daily??={};g.weekly??={};g.monthly??={};return g}
 const saveG=()=>put('kv',G());
 function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
-function dailyToday(){const g=G(),td=today();if(g.daily.date!==td){let pool=[...DAILY],ids=[],h=hashStr(td);while(ids.length<3){const i=h%pool.length;ids.push(pool[i].id);pool.splice(i,1);h=Math.floor(h/7)+13}g.daily={date:td,ids,prog:{},claimed:[]}}return g.daily}
+function periodState(k){const P=PERIODS[k],g=G(),key=P.key(),st=g[P.f]||{};if((st.key||st.date)!==key||!Array.isArray(st.ids)){let pool=[...P.list],ids=[],h=hashStr(key+k);while(ids.length<P.n&&pool.length){const i=h%pool.length;ids.push(pool[i].id);pool.splice(i,1);h=Math.floor(h/7)+13}g[P.f]={key,ids,prog:{},claimed:[]}}else if(!st.key)st.key=key;return g[P.f]}
+const dailyToday=()=>periodState('d');
 function levelOf(xp){let i=0;LEVELS.forEach((l,k)=>{if(xp>=l[0])i=k});const cur=LEVELS[i],nx=LEVELS[i+1];return{i,name:cur[1],pct:nx?Math.round((xp-cur[0])/(nx[0]-cur[0])*100):100,next:nx?nx[0]-xp:0}}
 async function ev(type,n=1){
- const g=G();g.cnt[type]=(g.cnt[type]||0)+n;const d=dailyToday();
+ const g=G();g.cnt[type]=(g.cnt[type]||0)+n;
  if(type==='wear'){const td=today(),y=addDays(td,-1);if(g.streak.last!==td){g.streak.n=g.streak.last===y?g.streak.n+1:1;g.streak.last=td;g.streak.best=Math.max(g.streak.best||0,g.streak.n)}}
  let done=null;
- d.ids.forEach(id=>{const m=DAILY.find(x=>x.id===id);if(m&&m.ev===type){const before=d.prog[id]||0;d.prog[id]=Math.min(m.n,before+n);if(before<m.n&&d.prog[id]>=m.n)done=m}});
+ for(const k of['d','w','m']){const st=periodState(k),list=PERIODS[k].list;st.ids.forEach(id=>{const m=list.find(x=>x.id===id);if(m&&m.ev===type){const b=st.prog[id]||0;st.prog[id]=Math.min(m.n,b+n);if(b<m.n&&st.prog[id]>=m.n)done=m}})}
  await saveG();
  if(done)setTimeout(()=>toast(`🎯 Misión completada: ${done.t}. Recoge tus monedas`),900);
 }
 async function addCoins(c){const g=G(),lv=levelOf(g.xp).i;g.coins+=c;g.xp+=c;await saveG();const nl=levelOf(g.xp);toast(nl.i>lv?`🎉 ¡Subes a ${nl.name}! +${c} monedas`:`+${c} monedas`)}
-const coinsChip=()=>`<button class="coins" data-act="game"><span class="coin"></span>${G().coins}</button>`;
-function missionRow(m,prog,claimed){const done=prog>=m.n;return`<div class="mis ${done?'done':''}"><div class="ic">${m.ic||'★'}</div><div class="tx"><div style="font-weight:700;font-size:14px">${esc(m.t)}</div><div class="pb"><i style="width:${Math.min(100,prog/m.n*100)}%"></i></div><div class="sub small" style="margin-top:3px">${Math.min(prog,m.n)}/${m.n} · <span class="coin" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></span> ${m.c}</div></div>${claimed?'<span class="sub small">✓</span>':done?`<button class="btn acc sm" data-act="claim" data-id="${m.id}">Recoger</button>`:''}</div>`}
-function decorSVG(v){
+const coinsChip=()=>`<button class="coins" data-act="game"><span class="coin"></span>${G().coins.toLocaleString('es-ES')}</button>`;
+function missionRow(m,prog,claimed,act='claim',per=''){const done=prog>=m.n;return`<div class="mis ${done?'done':''}"><div class="ic">${m.ic||'★'}</div><div class="tx"><div style="font-weight:700;font-size:14px">${esc(m.t)}</div><div class="pb"><i style="width:${Math.min(100,prog/m.n*100)}%"></i></div><div class="sub small" style="margin-top:3px">${Math.min(prog,m.n)}/${m.n} · <span class="coin" style="display:inline-block;width:11px;height:11px;vertical-align:-1px"></span> ${m.c}</div></div>${claimed?'<span class="sub small">✓</span>':done?`<button class="btn acc sm" data-act="${act}" data-id="${m.id}" data-p="${per}">Recoger</button>`:''}</div>`}
+function seasonOk(it){return!it.season||it.season.includes(new Date().getMonth())}
+
+/* ========== texturas, decoración y tienda ========== */
+const WALLC={blanca:'#ece8e2',arena:'#e3d3bc',salvia:'#c5d0bc',noche:'#2c3447',rayas:'#efe6d6',metro:'#f3f3f0',ladrillo:'#a5533b',hormigon:'#b7b4ae',paneles:'#b98b5e',graffiti:'#2a2a2f',estrellas:'#0d0f1e'};
+function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)&0x7fffffff;return x/0x7fffffff}}
+function wallSVG(v,W=360,H=300){const u='w'+(++gid),c=WALLC[v]||WALLC.blanca;let s=`<rect width="${W}" height="${H}" fill="${c}"/>`;
  switch(v){
-  case'alfombra':return`<ellipse cx="180" cy="364" rx="128" ry="26" fill="#d6c2a3"/><ellipse cx="180" cy="364" rx="110" ry="19" fill="none" stroke="#b79b72" stroke-width="2.5"/>`;
-  case'planta':return`<path d="M276 300 L310 300 L305 338 L281 338 Z" fill="#e2dbd0" stroke="rgba(0,0,0,.15)"/>`+[[-30,293,262],[0,293,246],[30,293,262],[-60,286,278],[60,300,278],[15,300,256]].map(([r,x,y])=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="24" transform="rotate(${r} ${x} ${y+20})" fill="#4f8a4b"/>`).join('');
-  case'poster':return`<rect x="22" y="66" width="62" height="82" rx="3" fill="#fff" stroke="#1d1d1d" stroke-width="4"/>${svgFor('zapatillas',(S.items.find(i=>i.cat==='zapatillas')||{}).color||'rojo').replace('<svg viewBox="0 0 100 100"','<svg x="28" y="84" width="50" height="50" viewBox="0 0 100 100"')}`;
-  case'lampara':return`<ellipse cx="342" cy="340" rx="12" ry="3.5" fill="#333"/><rect x="340.5" y="190" width="3" height="150" fill="#333"/><path d="M326 160 L358 160 L352 192 L332 192 Z" fill="#f2e3bd" stroke="rgba(0,0,0,.15)"/><circle cx="342" cy="196" r="26" fill="#ffe9a8" opacity=".25"/>`;
-  case'espejo':return`<rect x="20" y="166" width="54" height="134" rx="27" fill="#d9e2e8" stroke="#2a2a2a" stroke-width="4"/><path d="M34 190 L54 176 M32 214 L60 192" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="24" y="298" width="4" height="40" fill="#2a2a2a"/><rect x="66" y="298" width="4" height="40" fill="#2a2a2a"/>`;
-  case'zapatero':return`<rect x="8" y="318" width="86" height="8" rx="2" fill="#8a6a4d"/><rect x="12" y="326" width="5" height="22" fill="#6e533b"/><rect x="85" y="326" width="5" height="22" fill="#6e533b"/>${S.items.filter(i=>grp(i)==='shoes').slice(0,2).map((it,k)=>svgFor(it.cat,it.color,it.color2).replace('<svg viewBox="0 0 100 100"',`<svg x="${14+k*38}" y="296" width="36" height="36" viewBox="0 0 100 100"`)).join('')}`;
-  case'neon':return`<text x="312" y="90" text-anchor="middle" font-size="22" font-weight="800" fill="none" stroke="#c8f53c" stroke-width="1.6" letter-spacing="2" style="filter:drop-shadow(0 0 4px #c8f53c)">OUTFIT</text>`;
-  case'estante':return`<rect x="272" y="160" width="78" height="6" rx="2" fill="#5b4532"/>${(S.items.filter(i=>i.cat==='zapatillas').slice(0,2).length?S.items.filter(i=>i.cat==='zapatillas').slice(0,2):[{cat:'zapatillas',color:'blanco'},{cat:'zapatillas',color:'negro'}]).map((it,k)=>svgFor('zapatillas',it.color,it.color2).replace('<svg viewBox="0 0 100 100"',`<svg x="${274+k*38}" y="124" width="38" height="38" viewBox="0 0 100 100"`)).join('')}`;
- }return'';
-}
-function wardrobeMini(v){const st=WSTY[v]||WSTY.madera;return`<div style="width:64px;height:84px;border-radius:6px;background:${st.frame};padding:4px;display:flex;gap:2px"><div style="flex:1;border-radius:3px;background:${st.door};position:relative"><i style="position:absolute;right:4px;top:40%;width:3px;height:14px;border-radius:2px;background:${st.handle}"></i></div><div style="flex:1;border-radius:3px;background:${st.door};position:relative"><i style="position:absolute;left:4px;top:40%;width:3px;height:14px;border-radius:2px;background:${st.handle}"></i></div></div>`}
+  case'rayas':s+=`<defs><pattern id="${u}" width="28" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#e1d1b6"/><rect x="13" width="1.2" height="10" fill="#d4c2a3"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>`;break;
+  case'metro':s+=`<defs><pattern id="${u}" width="32" height="16" patternUnits="userSpaceOnUse"><rect width="32" height="16" fill="#f4f4f1"/><rect x="1" y="1" width="30" height="6.5" rx="1.5" fill="#fbfbf9" stroke="#dcdcd6" stroke-width=".8"/><rect x="-15" y="9" width="30" height="6.5" rx="1.5" fill="#fbfbf9" stroke="#dcdcd6" stroke-width=".8"/><rect x="17" y="9" width="30" height="6.5" rx="1.5" fill="#fbfbf9" stroke="#dcdcd6" stroke-width=".8"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#${u})"/>`;break;
+  case'ladrillo':s+=`<defs><pattern id="${u}" width="44" height="26" patternUnits="userSpaceOnUse"><rect width="44" height="26" fill="#d9c7b4"/><rect x="1" y="1" width="42" height="11" rx="1.5" fill="#a9573d"/><rect x="-21" y="14" width="42" height="11" rx="1.5" fill="#9b4c34"/><rect x="23" y="14" width="42" height="11" rx="1.5" fill="#b3603f"/><rect x="5" y="3" width="10" height="2" fill="#c06b49" opacity=".6"/><rect x="28" y="18" width="12" height="2" fill="#8d432d" opacity=".5"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#${u})"/><rect width="${W}" height="${H}" fill="rgba(0,0,0,.06)"/>`;break;
+  case'hormigon':{const r=rnd(7);s+=Array.from({length:240},()=>`<circle cx="${(r()*W).toFixed(1)}" cy="${(r()*H).toFixed(1)}" r="${(r()*1.3+.3).toFixed(2)}" fill="rgba(0,0,0,${(r()*.12+.03).toFixed(2)})"/>`).join('');for(let x=0;x<W;x+=120)for(let y=0;y<H;y+=75){s+=`<rect x="${x}" y="${y}" width="120" height="75" fill="none" stroke="rgba(0,0,0,.08)"/>`+[[18,14],[102,14],[18,61],[102,61]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="2.6" fill="rgba(0,0,0,.18)"/>`).join('')}}break;
+  case'paneles':for(let x=0;x<W;x+=24){const t=['#b98b5e','#a97c51','#c49768'][(x/24)%3];s+=`<rect x="${x}" y="0" width="24" height="${H}" fill="${t}"/><rect x="${x+23}" y="0" width="1.4" height="${H}" fill="rgba(0,0,0,.25)"/><path d="M${x+7} 0 Q${x+12} 60 ${x+6} 120 T${x+9} 300" stroke="rgba(0,0,0,.08)" fill="none"/>`}break;
+  case'graffiti':s+=`<path d="M-10 230 Q60 120 140 190 T300 140 L380 300 L-10 300 Z" fill="#ff5fa2" opacity=".85"/><path d="M-20 110 Q70 40 150 100 T370 60" stroke="#c8f53c" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="300" cy="200" r="42" fill="#3a6df0"/><circle cx="300" cy="200" r="22" fill="#f2c94c"/><path d="M40 170 l20 -40 l20 40 l20 -40" stroke="#fff" stroke-width="6" fill="none" stroke-linejoin="round"/><text x="150" y="260" font-size="40" font-weight="800" fill="#fff" stroke="#111" stroke-width="2" font-family="Jakarta,sans-serif" transform="rotate(-8 150 260)">FRESH</text>`;break;
+  case'estrellas':{const r=rnd(3);s+=Array.from({length:70},()=>`<circle cx="${(r()*W).toFixed(1)}" cy="${(r()*H).toFixed(1)}" r="${(r()*1.4+.3).toFixed(2)}" fill="#fff" opacity="${(r()*.7+.3).toFixed(2)}"/>`).join('')+`<path d="M0 240 Q90 200 180 240 T360 230" stroke="#3ff3ff" stroke-width="2.5" fill="none" style="filter:drop-shadow(0 0 4px #3ff3ff)"/><path d="M0 256 Q90 216 180 256 T360 246" stroke="#ff5fa2" stroke-width="2.5" fill="none" style="filter:drop-shadow(0 0 4px #ff5fa2)"/>`}break;
+ }return s}
+function floorSVG(v,y0=300,W=360,H=100){const u='f'+(++gid);let s='';
+ switch(v){
+  case'cemento':{s=`<rect y="${y0}" width="${W}" height="${H}" fill="#a6a4a0"/>`;const r=rnd(11);s+=Array.from({length:160},()=>`<circle cx="${(r()*W).toFixed(1)}" cy="${(y0+r()*H).toFixed(1)}" r="${(r()*1.1+.3).toFixed(2)}" fill="rgba(0,0,0,.1)"/>`).join('')+`<path d="M0 ${y0+48} H${W}" stroke="rgba(0,0,0,.08)"/><path d="M120 ${y0} L100 ${y0+H} M240 ${y0} L262 ${y0+H}" stroke="rgba(0,0,0,.08)"/>`}break;
+  case'moqueta':s=`<rect y="${y0}" width="${W}" height="${H}" fill="#7f8494"/><defs><pattern id="${u}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="rgba(255,255,255,.12)"/></pattern></defs><rect y="${y0}" width="${W}" height="${H}" fill="url(#${u})"/>`;break;
+  case'marmol':s=`<rect y="${y0}" width="${W}" height="${H}" fill="#eeebe6"/>`+[[0,20,360,60],[40,0,220,100],[180,10,360,90],[0,70,150,100]].map(([a,b,c,d])=>`<path d="M${a} ${y0+b} Q${(a+c)/2} ${y0+(b+d)/2-24} ${c} ${y0+d}" stroke="#bdb6ab" stroke-width="1.2" fill="none" opacity=".8"/>`).join('')+`<path d="M0 ${y0+50} H${W} M120 ${y0} V${y0+H} M240 ${y0} V${y0+H}" stroke="rgba(0,0,0,.06)"/>`;break;
+  case'ajedrez':for(let r=0;r<5;r++)for(let c=0;c<18;c++)s+=`<rect x="${c*20}" y="${y0+r*20}" width="20" height="20" fill="${(r+c)%2?'#2b2b2b':'#f1ede5'}"/>`;break;
+  case'espiga':s=`<rect y="${y0}" width="${W}" height="${H}" fill="#b78a5c"/><defs><pattern id="${u}" width="28" height="28" patternUnits="userSpaceOnUse"><g transform="rotate(45 14 14)"><rect x="0" y="0" width="28" height="8" fill="#c79a6a" stroke="#8c6440" stroke-width=".6"/><rect x="10" y="10" width="8" height="28" fill="#a87a4e" stroke="#8c6440" stroke-width=".6"/></g></pattern></defs><rect y="${y0}" width="${W}" height="${H}" fill="url(#${u})"/>`;break;
+  default:s=`<rect y="${y0}" width="${W}" height="${H}" fill="#c8a27a"/>`;for(let k=0;k<5;k++)s+=`<path d="M0 ${y0+k*20+20} H${W}" stroke="rgba(0,0,0,.08)"/>`;for(let k=0;k<5;k++)for(let j=0;j<4;j++)s+=`<path d="M${((j*97+k*53)%360)} ${y0+k*20} v20" stroke="rgba(0,0,0,.08)"/><path d="M${((j*97+k*53+30)%360)} ${y0+k*20+10} q14 -3 28 0" stroke="rgba(0,0,0,.05)" fill="none"/>`;
+ }return s+`<rect y="${y0-6}" width="${W}" height="7" fill="rgba(0,0,0,.09)"/>`}
+const userShoes=()=>{const l=S.items.filter(i=>i.cat==='zapatillas');return l.length?l:[{cat:'zapatillas',color:'blanco'},{cat:'zapatillas',color:'negro'},{cat:'zapatillas',color:'rojo'}]};
+function decorSVG(v){const ns=nestSvg;switch(v){
+ case'alfombra':return`<ellipse cx="180" cy="364" rx="128" ry="26" fill="#d6c2a3"/><ellipse cx="180" cy="364" rx="110" ry="19" fill="none" stroke="#b79b72" stroke-width="2.5"/>`;
+ case'redonda':return`<ellipse cx="180" cy="364" rx="86" ry="22" fill="#e85d3f"/><ellipse cx="180" cy="364" rx="66" ry="16" fill="#f2c94c"/><ellipse cx="180" cy="364" rx="44" ry="11" fill="#2f6fd6"/><ellipse cx="180" cy="364" rx="20" ry="5" fill="#fff"/>`;
+ case'persa':return`<path d="M56 344 L304 344 L318 388 L42 388 Z" fill="#7a1f2b"/><path d="M66 349 L294 349 L305 383 L55 383 Z" fill="none" stroke="#e8c36a" stroke-width="2.5"/><path d="M80 354 L280 354 L288 378 L72 378 Z" fill="#1f3a5f"/>`+[110,150,190,230,265].map(x=>`<path d="M${x} 358 l8 8 l-8 8 l-8 -8 Z" fill="#e8c36a"/>`).join('')+Array.from({length:14},(_,k)=>`<path d="M${60+k*18} 388 v6" stroke="#e8c36a" stroke-width="1.5"/>`).join('');
+ case'poster':return`<rect x="22" y="66" width="62" height="82" rx="3" fill="#fff" stroke="#1d1d1d" stroke-width="4"/><text x="53" y="82" text-anchor="middle" font-size="8" font-weight="800" fill="#111" font-family="Jakarta,sans-serif">DROP</text>${ns(userShoes()[0],28,86,50,50)}`;
+ case'cuadro':return`<rect x="20" y="64" width="66" height="86" fill="#f6f2ea" stroke="#c9a56a" stroke-width="5"/><circle cx="44" cy="92" r="14" fill="#e85d3f"/><rect x="50" y="100" width="26" height="36" fill="#2f6fd6"/><path d="M30 140 Q52 116 76 140" stroke="#111" stroke-width="3" fill="none"/>`;
+ case'ventana':return`<rect x="14" y="54" width="78" height="104" rx="4" fill="#fff"/><defs><linearGradient id="vsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cb7e6"/><stop offset="1" stop-color="#d7ecf8"/></linearGradient></defs><rect x="20" y="60" width="66" height="92" fill="url(#vsk)"/>`+[[22,118,12],[36,104,14],[52,124,10],[64,98,18]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${152-y}" fill="#6a7b8c"/>`).join('')+`<path d="M53 60 V152 M20 106 H86" stroke="#fff" stroke-width="4"/><rect x="10" y="156" width="86" height="6" fill="#e6e1da"/>`;
+ case'disco':return`<rect x="20" y="64" width="66" height="86" fill="#141414" stroke="#c9a56a" stroke-width="5"/><circle cx="53" cy="100" r="24" fill="#e8c36a"/><circle cx="53" cy="100" r="17" fill="none" stroke="#b8902e"/><circle cx="53" cy="100" r="6" fill="#141414"/><rect x="32" y="132" width="42" height="8" fill="#e8c36a"/>`;
+ case'relojp':return`<circle cx="312" cy="80" r="24" fill="#fff" stroke="#1d1d1d" stroke-width="4"/>`+Array.from({length:12},(_,k)=>{const a=k*Math.PI/6;return`<circle cx="${(312+18*Math.sin(a)).toFixed(1)}" cy="${(80-18*Math.cos(a)).toFixed(1)}" r="1.3" fill="#111"/>`}).join('')+`<path d="M312 80 V66 M312 80 L322 86" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>`;
+ case'neon':return`<text x="312" y="90" text-anchor="middle" font-size="22" font-weight="800" fill="none" stroke="#c8f53c" stroke-width="1.6" letter-spacing="2" font-family="Jakarta,sans-serif" style="filter:drop-shadow(0 0 4px #c8f53c)">OUTFIT</text>`;
+ case'corazon':return`<path d="M312 98 C292 84 290 66 302 62 C308 60 312 66 312 70 C312 66 316 60 322 62 C334 66 332 84 312 98 Z" fill="none" stroke="#ff5fa2" stroke-width="3" style="filter:drop-shadow(0 0 5px #ff5fa2)"/>`;
+ case'gorras':{const caps=S.items.filter(i=>i.cat==='gorra');const l=caps.length?caps:[{cat:'gorra',color:'negro'},{cat:'gorra',color:'rojo'},{cat:'gorra',color:'blanco'}];return`<rect x="270" y="160" width="82" height="6" rx="2" fill="#5b4532"/>`+[0,1,2].map(k=>ns(l[k%l.length],272+k*27,128,32,32)).join('')}
+ case'estante':{const l=userShoes();return`<rect x="272" y="160" width="78" height="6" rx="2" fill="#5b4532"/>`+[0,1].map(k=>ns(l[k%l.length],274+k*38,124,38,38)).join('')}
+ case'ledwall':{const l=userShoes();let s=`<rect x="268" y="108" width="86" height="170" rx="4" fill="#111"/>`;[0,1,2].forEach(r=>{const y=150+r*46;s+=`<rect x="272" y="${y}" width="78" height="4" fill="#c8f53c" style="filter:drop-shadow(0 0 5px #c8f53c)"/>`+[0,1].map(k=>ns(l[(r*2+k)%l.length],274+k*38,y-36,38,38)).join('')});return s}
+ case'lampara':return`<ellipse cx="56" cy="340" rx="13" ry="3.5" fill="#333"/><rect x="54.5" y="176" width="3" height="164" fill="#333"/><path d="M38 146 L74 146 L67 178 L45 178 Z" fill="#f2e3bd" stroke="rgba(0,0,0,.15)"/><circle cx="56" cy="184" r="30" fill="#ffe9a8" opacity=".25"/>`;
+ case'espejo':return`<rect x="20" y="166" width="54" height="134" rx="27" fill="#d9e2e8" stroke="#2a2a2a" stroke-width="4"/><path d="M34 190 L54 176 M32 214 L60 192" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="24" y="298" width="4" height="40" fill="#2a2a2a"/><rect x="66" y="298" width="4" height="40" fill="#2a2a2a"/>`;
+ case'perchero':{const l=S.items.filter(i=>['top','mid','outer'].includes(grp(i))).slice(0,3);const it=l.length?l:[{cat:'camiseta',color:'blanco'},{cat:'sudadera',color:'gris'},{cat:'chaqueta',color:'negro'}];return`<path d="M14 178 H94 M18 178 V338 M90 178 V338" stroke="#2a2a2a" stroke-width="3.5"/><path d="M10 338 H26 M82 338 H98" stroke="#2a2a2a" stroke-width="3.5"/>`+it.map((x,k)=>`<path d="M${30+k*24} 178 v5" stroke="#777" stroke-width="1.5"/>`+ns(x,16+k*24,180,40,50)).join('')}
+ case'planta':return`<path d="M276 300 L310 300 L305 338 L281 338 Z" fill="#e2dbd0" stroke="rgba(0,0,0,.15)"/>`+[[-30,293,262],[0,293,246],[30,293,262],[-60,286,278],[60,300,278],[15,300,256]].map(([r,x,y])=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="24" transform="rotate(${r} ${x} ${y+20})" fill="#4f8a4b"/>`).join('');
+ case'monstera':return`<path d="M286 296 L334 296 L328 340 L292 340 Z" fill="#1d1d1d"/>`+[[-40,292,232],[-10,306,206],[25,322,222],[55,330,252],[-65,284,262],[5,312,250]].map(([r,x,y])=>`<g transform="rotate(${r} ${x} ${y+30})"><ellipse cx="${x}" cy="${y}" rx="17" ry="30" fill="#2f7a3f"/><path d="M${x} ${y-28} V${y+28} M${x-14} ${y-8} L${x} ${y} M${x+14} ${y+6} L${x} ${y+12} M${x-14} ${y+14} L${x} ${y+18}" stroke="#bfe2c3" stroke-width="2.2"/></g>`).join('');
+ case'tocadiscos':return`<rect x="274" y="300" width="76" height="40" rx="3" fill="#7a5a3e"/><rect x="274" y="268" width="76" height="32" rx="3" fill="#2b2b2b"/><circle cx="304" cy="284" r="13" fill="#111"/><circle cx="304" cy="284" r="4" fill="#e85d3f"/><path d="M336 272 L326 290" stroke="#ccc" stroke-width="2.5"/><rect x="282" y="306" width="60" height="4" fill="rgba(0,0,0,.25)"/><rect x="282" y="318" width="60" height="4" fill="rgba(0,0,0,.25)"/>`;
+ case'arbol':return`<rect x="304" y="316" width="12" height="22" fill="#6b4526"/>`+[[310,196,22],[310,226,32],[310,260,42],[310,292,50]].map(([x,y,w])=>`<path d="M${x} ${y-26} L${x+w} ${y+14} L${x-w} ${y+14} Z" fill="#2e7d4f"/>`).join('')+[[296,230,'#e85d3f'],[322,246,'#f2c94c'],[300,270,'#2f6fd6'],[326,284,'#e85d3f'],[290,296,'#f2c94c'],[316,214,'#ff5fa2']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${c}"/>`).join('')+`<path d="M310 160 l4 9 l10 1 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 l10 -1 Z" fill="#f2c94c"/>`;
+ case'gamer':return`<rect x="268" y="262" width="88" height="6" fill="#222"/><rect x="274" y="268" width="5" height="70" fill="#222"/><rect x="346" y="268" width="5" height="70" fill="#222"/><rect x="282" y="214" width="62" height="40" rx="3" fill="#111"/><rect x="286" y="218" width="54" height="32" fill="#3a6df0"/><path d="M290 244 l12 -12 l8 8 l10 -14 l16 18" stroke="#c8f53c" stroke-width="2" fill="none"/><rect x="309" y="254" width="8" height="8" fill="#111"/><rect x="292" y="256" width="40" height="5" rx="2" fill="#333"/><path d="M270 230 Q262 290 286 300 L290 338" stroke="#e85d3f" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="313" cy="262" r="26" fill="#3a6df0" opacity=".12"/>`;
+ case'zapatero':return`<rect x="8" y="318" width="86" height="8" rx="2" fill="#8a6a4d"/><rect x="12" y="326" width="5" height="22" fill="#6e533b"/><rect x="85" y="326" width="5" height="22" fill="#6e533b"/>`+S.items.filter(i=>grp(i)==='shoes').slice(0,2).map((it,k)=>ns(it,14+k*38,296,36,36)).join('');
+ case'puf':return`<ellipse cx="50" cy="316" rx="32" ry="9" fill="#d9a441"/><rect x="18" y="316" width="64" height="26" fill="#c8922f"/><ellipse cx="50" cy="342" rx="32" ry="9" fill="#b07f25"/><ellipse cx="50" cy="316" rx="32" ry="9" fill="#e0b257"/>`;
+ case'guirnalda':return`<path d="M0 8 Q90 46 180 10 T360 12" stroke="#333" stroke-width="1.2" fill="none"/>`+Array.from({length:15},(_,k)=>{const x=10+k*24,y=k<7?8+Math.sin(k/7*Math.PI)*28:10+Math.sin((k-7)/8*Math.PI)*24;return`<circle cx="${x}" cy="${y.toFixed(1)}" r="4" fill="${['#ffd27a','#ff5fa2','#c8f53c','#7cc7ff'][k%4]}" style="filter:drop-shadow(0 0 3px #ffd27a)"/>`}).join('');
+ case'bola':return`<path d="M305 0 V18" stroke="#888"/><circle cx="305" cy="36" r="18" fill="#c9ced6"/>`+Array.from({length:6},(_,r)=>Array.from({length:6},(_,c)=>{const x=291+c*5,y=22+r*5;return Math.hypot(x+2-305,y+2-36)<17?`<rect x="${x}" y="${y}" width="4" height="4" fill="${(r+c)%3?'#eef1f5':'#9aa3ad'}"/>`:''}).join('')).join('')+[[-60,90],[-20,100],[30,95],[70,85]].map(([a,l])=>`<path d="M305 36 l${(l*Math.sin(a*Math.PI/180)).toFixed(1)} ${(l*Math.cos(a*Math.PI/180)).toFixed(1)}" stroke="#fff" stroke-width="5" opacity=".18"/>`).join('');
+ }return''}
+function wardrobeMini(v){const st=WSTY[v]||WSTY.madera;return`<div style="width:64px;height:84px;border-radius:6px;background:${st.frame};padding:4px;display:flex;gap:2px;${st.glow?'box-shadow:0 0 10px rgba(200,245,60,.5)':''}"><div style="flex:1;border-radius:3px;background:${st.door};position:relative;${st.glass?'border:1px solid rgba(255,255,255,.6)':''}"><i style="position:absolute;right:4px;top:40%;width:3px;height:14px;border-radius:2px;background:${st.handle}"></i></div><div style="flex:1;border-radius:3px;background:${st.door};position:relative;${st.glass?'border:1px solid rgba(255,255,255,.6)':''}"><i style="position:absolute;left:4px;top:40%;width:3px;height:14px;border-radius:2px;background:${st.handle}"></i></div></div>`}
 function shopPreview(it){
  if(it.k==='w')return wardrobeMini(it.v);
- if(it.k==='p'||it.k==='f')return`<div style="width:70px;height:70px;border-radius:14px;background:${it.v};box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)"></div>`;
- if(it.k==='m')return mannequinSVG({pieces:{}},{skin:it.v});
- return`<svg viewBox="${{alfombra:'50 330 260 60',planta:'250 220 80 125',poster:'15 60 76 95',lampara:'318 150 50 196',espejo:'14 160 66 182',zapatero:'4 290 94 62',neon:'262 62 100 36',estante:'268 118 86 52'}[it.v]}">${decorSVG(it.v)}</svg>`;
+ if(it.k==='p')return`<svg viewBox="0 0 120 100" width="110" height="88" style="border-radius:12px"><g transform="scale(.6)">${wallSVG(it.v,200,170)}</g></svg>`;
+ if(it.k==='f')return`<svg viewBox="0 300 120 90" width="110" height="80" style="border-radius:12px">${floorSVG(it.v,300,120,90)}</svg>`;
+ if(it.k==='m')return mannequinSVG({pieces:{}},{skin:it.v,noBg:1});
+ return`<svg viewBox="${it.vb||'0 0 360 400'}" xmlns="http://www.w3.org/2000/svg">${decorSVG(it.v)}</svg>`;
+}
+function roomHTML(){
+ const g=G(),st=WSTY[g.eq.w]||WSTY.madera,its=S.items.filter(i=>i.estado!=='Retirada'),hang=its.filter(i=>['top','mid','outer','full'].includes(grp(i))).slice(0,5),sl=g.slots||{};
+ const dark=['noche','graffiti','estrellas','ladrillo'].includes(g.eq.p);
+ let s=wallSVG(g.eq.p)+floorSVG(g.eq.f);
+ if(sl.rug)s+=decorSVG(sl.rug);
+ s+=`<ellipse cx="180" cy="338" rx="96" ry="7" fill="rgba(0,0,0,.14)"/><rect x="100" y="52" width="160" height="284" rx="10" fill="${st.frame}"/><rect x="104" y="330" width="10" height="10" fill="${st.frame}"/><rect x="246" y="330" width="10" height="10" fill="${st.frame}"/><rect x="108" y="60" width="144" height="268" rx="4" fill="${st.back}"/><rect x="114" y="84" width="132" height="4" rx="2" fill="#8d8d8d"/>`;
+ hang.forEach((it,k)=>{s+=nestSvg(it,112+k*24,86,56,56)});
+ if(st.led)s+=`<rect x="108" y="60" width="144" height="3" fill="#c8f53c" style="filter:drop-shadow(0 0 6px #c8f53c)"/><rect x="108" y="325" width="144" height="3" fill="#c8f53c" style="filter:drop-shadow(0 0 6px #c8f53c)"/>`;
+ ['wallL','wallR','shelf','floorL','floorR','front','ceiling'].forEach(k=>{if(sl[k])s+=decorSVG(sl[k])});
+ const glow=st.glow?'box-shadow:inset 0 0 0 1.5px #c8f53c,0 0 14px rgba(200,245,60,.35);':'';const glass=st.glass?'border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);':'';
+ const door=side=>`<div class="door ${side}" style="background:${st.door};${glow}${glass}"><i style="background:${st.handle}"></i></div>`;
+ return`<div class="room" id="room"><svg viewBox="0 0 360 400" xmlns="http://www.w3.org/2000/svg">${s}</svg><div class="wd" data-act="openWardrobe" style="left:${108/3.6}%;top:${60/4}%;width:${144/3.6}%;height:${268/4}%">${door('l')}${door('r')}</div><div class="hint" style="${dark?'':'color:#111;text-shadow:none'}">Toca el armario para abrirlo</div></div>`;
 }
 function vGame(){
- const g=G(),lv=levelOf(g.xp),d=dailyToday(),seg=UI.gSeg||'mis';
+ const g=G(),lv=levelOf(g.xp),seg=UI.gSeg||'mis';
  let h=`<div class="row between"><h2 style="margin:6px 0">Retos</h2><button class="btn sec sm" data-act="close">Cerrar</button></div>
  <div class="darkcard" style="margin-top:6px"><div class="row between"><div><div class="sub" style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Nivel ${lv.i+1}</div><div class="big" style="font-size:26px">${lv.name}</div></div>${coinsChip()}</div><div class="xpbar"><i style="width:${lv.pct}%"></i></div><div class="sub small" style="margin-top:6px">${lv.next?`${lv.next} monedas ganadas más para el siguiente nivel`:'Nivel máximo'} · Racha: ${g.streak.n||0} día${g.streak.n===1?'':'s'} 🔥</div></div>`;
  h+=`<div class="seg">${[['mis','Misiones'],['shop','Tienda'],['ach','Logros']].map(([v,n])=>`<button class="${seg===v?'on':''}" data-act="gseg" data-v="${v}">${n}</button>`).join('')}</div>`;
- if(seg==='mis')h+=`<div class="card" style="margin-top:8px">${d.ids.map(id=>{const m=DAILY.find(x=>x.id===id);return missionRow(m,d.prog[id]||0,d.claimed.includes(id))}).join('')}</div><p class="sub small">Las misiones cambian cada día. Haz «Lo llevo hoy» a diario para mantener la racha.</p>`;
- else if(seg==='ach')h+=`<div class="card" style="margin-top:8px">${ACHS.map(a=>{const[pv,mx]=a.pr(),cl=g.ach.includes(a.id);return missionRow({id:a.id,t:a.t,n:mx,c:a.c,ic:'🏆'},cl?mx:pv,cl).replace('data-act="claim"','data-act="claimAch"')}).join('')}</div>`;
- else{const cats=[['w','Armario'],['p','Pared'],['f','Suelo'],['d','Decoración'],['m','Maniquí']];
-  h+=cats.map(([k,n])=>`<h2 style="margin-top:18px">${n}</h2><div class="shop">${SHOP.filter(s=>s.k===k).map(s=>{const own=g.owned.includes(s.id),eq=k==='d'?g.decor.includes(s.v):g.eq[k]===s.v;return`<button class="sitem ${own?'own':''} ${eq?'eq':''}" data-act="shopItem" data-id="${s.id}"><div class="pv">${shopPreview(s)}</div><b>${esc(s.n)}</b><div class="pr">${own?(eq?(k==='d'?'Colocado · quitar':'En uso'):(k==='d'?'Tuyo · colocar':'Tuyo · usar')):`<span class="coin" style="width:14px;height:14px"></span>${s.p}`}</div></button>`}).join('')}</div>`).join('')}
+ if(seg==='mis'){
+  const blk=(k,title,sub)=>{const st=periodState(k),list=PERIODS[k].list;return`<h2 style="margin-top:16px">${title} <span class="sub">${sub}</span></h2><div class="card">${st.ids.map(id=>{const m=list.find(x=>x.id===id);return m?missionRow(m,st.prog[id]||0,st.claimed.includes(id),'claim',k):''}).join('')}</div>`};
+  const dLeft=7-((new Date().getDay()+6)%7),now=new Date(),mLeft=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
+  h+=blk('d','Hoy','cambian a medianoche')+blk('w','Esta semana',`quedan ${dLeft} día${dLeft>1?'s':''}`)+blk('m','Este mes',`quedan ${mLeft} día${mLeft>1?'s':''}`);
+ }else if(seg==='ach')h+=`<div class="card" style="margin-top:8px">${ACHS.map(a=>{const cl=g.ach.includes(a.id);return missionRow({id:a.id,t:a.t,n:a.n,c:a.c,ic:'🏆'},cl?a.n:Math.min(a.v(),a.n),cl,'claimAch')}).join('')}</div>`;
+ else{
+  const card=s=>{const own=g.owned.includes(s.id),eq=s.k==='d'?g.slots[s.slot]===s.v:g.eq[s.k]===s.v,ok=seasonOk(s),[rn,rc]=RAR[s.r||'c'];return`<button class="sitem ${own?'own':''} ${eq?'eq':''}" data-act="shopItem" data-id="${s.id}" ${!ok&&!own?'disabled style="opacity:.5"':''}><div class="pv">${shopPreview(s)}</div><span style="font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${rc}">${rn}${s.season?' · temporada':''}</span><b>${esc(s.n)}</b><div class="pr">${own?(eq?(s.k==='d'?'Colocado · quitar':'En uso'):(s.k==='d'?'Tuyo · colocar':'Tuyo · usar')):!ok?'Vuelve en Navidad':`<span class="coin" style="width:14px;height:14px"></span>${s.p.toLocaleString('es-ES')}`}</div></button>`};
+  const grpB=(title,list)=>`<h2 style="margin-top:18px">${title}</h2><div class="shop">${list.map(card).join('')}</div>`;
+  h+=grpB('Armario',SHOP.filter(s=>s.k==='w'))+grpB('Pared',SHOP.filter(s=>s.k==='p'))+grpB('Suelo',SHOP.filter(s=>s.k==='f'));
+  Object.entries(SLOTN2).forEach(([sl,n])=>{h+=grpB(n,SHOP.filter(s=>s.k==='d'&&s.slot===sl))});
+  h+=grpB('Maniquí',SHOP.filter(s=>s.k==='m'));
+  h+=`<div class="card" style="margin-top:16px"><b>Tu muñeco</b><div class="sub small" style="margin:4px 0 10px">Peinados, colores de pelo y fondos se compran desde el editor del muñeco.</div><button class="btn sm" data-act="avatar">Abrir editor</button></div>`;
+ }
  return h;
 }
 const openGame=()=>openSheet(vGame(),true);
 
+
 /* ========== habitación e interior del armario ========== */
 const nestSvg=(it,x,y,w,h,par)=>svgFor(it.cat,it.color,it.color2,it.estampado).replace('<svg viewBox="0 0 100 100"',`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 100 100"${par?` preserveAspectRatio="${par}"`:''}`);
 function pillSvg(text,cx,cy,dark){const w=text.length*6.6+22;return`<g><rect x="${cx-w/2}" y="${cy-11}" width="${w}" height="22" rx="11" fill="${dark?'rgba(15,15,16,.85)':'rgba(255,255,255,.94)'}"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${dark?'#fff':'#111'}" font-family="Jakarta,-apple-system,sans-serif">${esc(text)}</text></g>`}
-function roomHTML(){
- const g=G(),st=WSTY[g.eq.w]||WSTY.madera,its=S.items.filter(i=>i.estado!=='Retirada'),hang=its.filter(i=>['top','mid','outer','full'].includes(grp(i))).slice(0,5);
- const dark=lum(g.eq.p.startsWith('#')?g.eq.p:'#ece8e2')<.4;
- let s=`<rect width="360" height="300" fill="${g.eq.p}"/><rect y="300" width="360" height="100" fill="${g.eq.f}"/>`;
- for(let k=1;k<7;k++)s+=`<path d="M${k*60-30} 300 L${k*72-66} 400" stroke="rgba(0,0,0,.07)" stroke-width="1.2"/>`;
- s+=`<path d="M0 330 H360 M0 364 H360" stroke="rgba(0,0,0,.05)"/><rect y="294" width="360" height="7" fill="rgba(0,0,0,.08)"/>`;
- if(g.decor.includes('alfombra'))s+=decorSVG('alfombra');
- s+=`<ellipse cx="180" cy="338" rx="96" ry="7" fill="rgba(0,0,0,.12)"/><rect x="100" y="52" width="160" height="284" rx="10" fill="${st.frame}"/><rect x="104" y="330" width="10" height="10" fill="${st.frame}"/><rect x="246" y="330" width="10" height="10" fill="${st.frame}"/><rect x="108" y="60" width="144" height="268" rx="4" fill="${st.back}"/><rect x="114" y="84" width="132" height="4" rx="2" fill="#8d8d8d"/>`;
- hang.forEach((it,k)=>{s+=nestSvg(it,112+k*24,86,56,56)});
- ['poster','espejo','zapatero','planta','lampara','neon','estante'].forEach(v=>{if(g.decor.includes(v))s+=decorSVG(v)});
- const glow=st.glow?'box-shadow:inset 0 0 0 1.5px #c8f53c,0 0 14px rgba(200,245,60,.35);':'';
- const door=side=>`<div class="door ${side}" style="background:${st.door};${glow}"><i style="background:${st.handle}"></i></div>`;
- return`<div class="room" id="room"><svg viewBox="0 0 360 400" xmlns="http://www.w3.org/2000/svg">${s}</svg><div class="wd" data-act="openWardrobe" style="left:${108/3.6}%;top:${60/4}%;width:${144/3.6}%;height:${268/4}%">${door('l')}${door('r')}</div><div class="hint" style="${dark?'':'color:#111;text-shadow:none'}">Toca el armario para abrirlo</div></div>`;
-}
 function interiorHTML(){
  const st=WSTY[G().eq.w]||WSTY.madera,its=S.items.filter(i=>i.estado!=='Retirada').sort((a,b)=>(b.ts||0)-(a.ts||0));
  const gi=id=>its.filter(i=>WGROUPS.find(g=>g.id===id).cats.includes(i.cat));
@@ -1089,14 +1187,13 @@ async function tripWx(t){
 async function tripGen(t){const out=[],avoid={};for(let k=0;k<t.days;k++){const r=generate({occ:t.occ,temp:t.temp,pool:t.items,avoid:{...avoid}});out.push(r?{pieces:r.pieces,why:r.why,occ:t.occ,temp:t.temp}:null);if(r)SLOTS.forEach(sl=>{const id=r.pieces[sl];if(id)avoid[id]=(avoid[id]||0)+.5})}t.outfits=out;await tripSave(t);ev('trip');ev('gen')}
 
 /* ========== resumen del mes, novedades y trucos ========== */
-const APPV='v6';
+const APPV='v7';
 const CHANGELOG=[
- '🧳 Modo viaje: elige maleta, mete prendas con su peso y te hago los outfits del viaje.',
- '🙂 Tu muñeco: ponle tu cara con un selfie, pelo, barba, piel y fondos. Toca el maniquí para editarlo.',
- '👕 Maniquí más exacto: cuellos, botones, capuchas, bolsillos y bambas detalladas, con estampados y ajuste.',
- '🧺 Lavadora: marca una prenda «A lavar» y no saldrá en outfits durante 3 días.',
- '★ Lista de deseos: antes de comprar, mira cuántas combinaciones nuevas te daría.',
- '📅 Resumen del mes con tu prenda estrella.'];
+ '🎯 Misiones semanales y mensuales, además de las diarias, y 21 logros nuevos.',
+ '🛋 Tienda mucho más grande: ladrillo visto, azulejo, mural graffiti, parqué en espiga, mármol…',
+ '✨ Objetos raros, épicos y legendarios: vitrina de cristal, armario Sneakerhead LED, pared de bambas LED, rincón gamer…',
+ '🎄 Objetos de temporada: árbol de Navidad solo en diciembre y enero.',
+ '🧳 Modo viaje, 🙂 muñeco con tu cara, 🧺 lavadora y ★ lista de deseos (v6).']
 const TIPS=[
  {t:'Toca el maniquí de cualquier outfit para personalizar tu muñeco y ponerle tu cara.',a:'avatar',b:'Probar'},
  {t:'¿Te vas de viaje? Prepara la maleta y te hago los outfits con lo que lleves.',a:'trips',b:'Hacer maleta'},
@@ -1144,7 +1241,7 @@ function vHome(){
  if(S.meta.seenVer!==APPV&&S.items.length)h+=`<section class="feed" style="background:linear-gradient(135deg,#0f0f10,#2a2a30);color:#fff"><div class="fbody"><div class="eyebrow" style="color:var(--acc)">Novedades · ${APPV}</div><div class="ftitle" style="font-size:26px">Lo nuevo</div><ul class="why" style="color:rgba(255,255,255,.88)">${CHANGELOG.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="btn acc" style="margin-top:14px" data-act="seenNews">¡Entendido!</button></div></section>`;
  {const up=Object.values(S.trips).filter(t=>t.start>=today()&&daysBetween(today(),t.start)<=14).sort((a,b)=>a.start.localeCompare(b.start))[0];if(up){const n=daysBetween(today(),up.start);h+=`<section class="feed"><div class="fbody row" style="gap:14px">${bagSVG(up.bag,64)}<div style="flex:1"><div class="eyebrow">Tu próximo viaje</div><div class="ftitle sm">${esc(up.dest||'Viaje')} ${n?`en ${n} día${n>1?'s':''}`:'¡hoy!'}</div><div class="sub small">${up.items.length} prendas · ${kgFmt(tripKg(up))} de ${kgFmt(up.kg)}</div></div><button class="btn sm" data-act="tripOpen" data-id="${up.id}">Abrir</button></div></section>`}}
  const dd=dailyToday(),nd=dd.ids.filter(id=>(dd.prog[id]||0)>=DAILY.find(m=>m.id===id).n).length;
- h+=`<div class="darkcard"><div class="row between"><div><div class="sub" style="font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">Misiones de hoy · ${nd}/3</div><div class="big" style="font-size:22px;margin-top:2px">${lv.name}</div></div>${coinsChip()}</div><div class="xpbar"><i style="width:${lv.pct}%"></i></div><div style="margin-top:12px">${dd.ids.map(id=>{const m=DAILY.find(x=>x.id===id),pr=dd.prog[id]||0,cl=dd.claimed.includes(id),done=pr>=m.n;return`<div class="row" style="padding:7px 0"><span style="width:26px;text-align:center">${cl?'✅':m.ic}</span><span style="flex:1;font-size:14px;font-weight:600;${cl?'opacity:.5;text-decoration:line-through':''}">${esc(m.t)} <span class="sub">${Math.min(pr,m.n)}/${m.n}</span></span>${!cl&&done?`<button class="btn acc sm" data-act="claim" data-id="${m.id}">+${m.c}</button>`:`<span class="sub small">${cl?'':'+'+m.c}</span>`}</div>`}).join('')}</div><button class="btn full" style="margin-top:12px;background:#fff;color:#111" data-act="game">Retos, logros y tienda</button></div>`;
+ h+=`<div class="darkcard"><div class="row between"><div><div class="sub" style="font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">Misiones de hoy · ${nd}/3</div><div class="big" style="font-size:22px;margin-top:2px">${lv.name}</div></div>${coinsChip()}</div><div class="xpbar"><i style="width:${lv.pct}%"></i></div><div style="margin-top:12px">${dd.ids.map(id=>{const m=DAILY.find(x=>x.id===id),pr=dd.prog[id]||0,cl=dd.claimed.includes(id),done=pr>=m.n;return`<div class="row" style="padding:7px 0"><span style="width:26px;text-align:center">${cl?'✅':m.ic}</span><span style="flex:1;font-size:14px;font-weight:600;${cl?'opacity:.5;text-decoration:line-through':''}">${esc(m.t)} <span class="sub">${Math.min(pr,m.n)}/${m.n}</span></span>${!cl&&done?`<button class="btn acc sm" data-act="claim" data-id="${m.id}" data-p="d">+${m.c}</button>`:`<span class="sub small">${cl?'':'+'+m.c}</span>`}</div>`}).join('')}</div><button class="btn full" style="margin-top:12px;background:#fff;color:#111" data-act="game">Retos, logros y tienda</button></div>`;
  if(TIP_I===null)TIP_I=hashStr(today())%TIPS.length;{const tp=TIPS[TIP_I%TIPS.length];h+=`<section class="feed curio"><div class="eyebrow">💡 Truco</div><div class="ftitle sm" style="margin-top:8px">${esc(tp.t)}</div><div class="row" style="margin-top:12px">${tp.a?`<button class="btn sm" data-act="tipGo" data-v="${tp.a}">${esc(tp.b)}</button>`:''}<button class="chip" data-act="tip">Otro truco →</button></div></section>`}
  {const dnow=new Date();if(dnow.getDate()<=5){const pm=new Date(dnow.getFullYear(),dnow.getMonth()-1,1),ym=pm.getFullYear()+'-'+pad(pm.getMonth()+1),ms=monthStats(ym);if(ms.days)h+=`<section class="feed"><div class="fbody"><div class="eyebrow">Tu resumen de ${monthName(ym)}</div><div class="ftitle sm">${ms.days} días registrados · ${ms.used} prendas usadas</div>${ms.star?`<div class="row" style="margin-top:12px;gap:12px"><div class="mini" style="width:64px;height:64px">${thumb(ms.star.it)}</div><div><div class="sub small">Prenda del mes</div><b>${esc(ms.star.it.nombre)}</b><div class="sub small">${ms.star.n} veces${ms.color?' · color del mes: '+esc(COL[ms.color].n.toLowerCase()):''}</div></div></div>`:''}</div></section>`}}
  const cu=curiosities();
@@ -1299,7 +1396,7 @@ function vDatos(){
  <h2>Pedir ayuda a una IA (gratis)</h2><div class="card"><p class="small" style="margin:0 0 12px">Copia tu armario y pégalo en Claude o ChatGPT para pedir ideas o valoraciones sin gastar nada.</p><button class="btn sec sm" data-act="copyOutfits">Copiar armario + petición</button></div>
  <h2>IA dentro de la app (opcional)</h2><div class="card"><p class="small" style="margin:0 0 10px">Con una clave de Anthropic (console.anthropic.com) la app puede rellenar la ficha desde la foto y valorar tus outfits. Cada uso cuesta fracciones de céntimo. La clave se guarda solo en este móvil y no va en las copias.</p><div class="field" style="margin:10px 0"><label>Clave API</label><input class="in" type="password" data-pk="apiKey" value="${esc(p.apiKey||'')}" placeholder="sk-ant-…" autocomplete="off"></div><div class="field" style="margin:10px 0"><label>Modelo</label><input class="in" data-pk="model" value="${esc(p.model||'')}" placeholder="claude-haiku-5-5"></div></div>
  <h2>Zona peligrosa</h2><button class="btn danger full" data-act="wipe">Borrar todos los datos</button>
- <p class="sub small" style="text-align:center;margin-top:24px">Armario · v6</p>`;
+ <p class="sub small" style="text-align:center;margin-top:24px">Armario · v7</p>`;
 }
 
 /* ========== hojas (fichas, formularios) ========== */
@@ -1356,7 +1453,7 @@ async function saveForm(){
  const it={id:f.id||uid(),cat:f.cat,color:f.color,color2:f.color2||null,nombre:(f.nombre||'').trim()||autoName(f),marca:(f.marca||'').trim(),talla:(f.talla||'').trim(),estilos:f.estilos||[],temporadas:f.temporadas||[],form:+f.form||CAT[f.cat].f,colls:f.colls||[],precio:pr,valor:null,estampado:f.estampado||'liso',ajuste:f.ajuste||'regular',lav:f.lav||null,fecha:f.fecha||'',estado:f.estado||'Bueno',url:(f.url||'').trim(),notas:(f.notas||'').trim(),foto:f.foto||null,usos:f.usos||[],created:f.created||today(),ts:f.ts||Date.now()};
  try{await put('items',it)}catch(e){toast('No se pudo guardar: '+(e?.message||'sin espacio'));return}
  const idx=S.items.findIndex(i=>i.id===it.id);if(idx>=0)S.items[idx]=it;else S.items.push(it);
- closeSheet();toast(idx>=0?'Cambios guardados':'Prenda añadida');if(idx<0)await ev('add');render();
+ closeSheet();toast(idx>=0?'Cambios guardados':'Prenda añadida');if(idx<0){await ev('add');if(it.foto)await ev('photo')}render();
 }
 function openItem(id){
  const i=byId(id);if(!i)return;
@@ -1404,6 +1501,7 @@ async function wearOutfit(w,id){
  for(const s of SLOTS){const it=byId(rec.pieces[s]);if(it){it.usos=it.usos||[];if(!it.usos.includes(td)){it.usos.push(td);await put('items',it)}}}
  if(w==='week')await wkSave(S.weeks[String(id).split('|')[0]]);
  for(const s2 of SLOTS){const it=byId(rec.pieces[s2]);if(it){const prev=(it.usos||[]).filter(x=>x!==td).slice(-1)[0];if(prev?daysBetween(prev,td)>=30:daysBetween(it.created,td)>=30){await ev('forgot');break}}}
+ if(SLOTS.some(s2=>{const it=byId(rec.pieces[s2]);return it&&COL[it.color]&&!COL[it.color].neu}))await ev('wearColor');
  await ev('wear');
  toast('Anotado: lo llevas hoy');render();
 }
@@ -1484,7 +1582,7 @@ const ACT={
  fclear:()=>{Object.assign(UI.arm,{cat:null,color:null,estilo:null,temp:null});openFilters();render()},
  seg:d=>{UI[d.k]=d.v;render()},
  ob:d=>{if(d.k==='style')OB.style=OB.style===d.v?null:d.v;else OB[d.k]=d.v;if(d.k==='temp')OB.rain=false;if(OB.cur){OB.cur=generateOB(false)}render()},
- gen:d=>{const r=generateOB(d.s==='1');if(!r)toast('No se pudo generar con estas opciones');else ev('gen');OB.cur=r;render()},
+ gen:d=>{const r=generateOB(d.s==='1');if(!r)toast('No se pudo generar con estas opciones');else{ev('gen');if(d.s==='1')ev('surprise')}OB.cur=r;render()},
  lock:d=>{const id=OB.cur.pieces[d.s];if(OB.locks[d.s]===id)delete OB.locks[d.s];else OB.locks[d.s]=id;render()},
  swap:d=>{swapSlot(d.s);render()},
  noFocus:()=>{OB.focus=null;render()},
@@ -1510,11 +1608,11 @@ const ACT={
  welcome:async()=>{const n=($('#wName')?.value||'').trim();if(n){S.prof.nombre=n;await saveProf()}G().welcome=true;await saveG();render()},
  game:()=>{UI.gSeg=UI.gSeg||'mis';openSheet(vGame())},
  gseg:d=>{UI.gSeg=d.v;openSheet(vGame(),true)},
- claim:async d=>{const dd=dailyToday(),m=DAILY.find(x=>x.id===d.id);if(!m||dd.claimed.includes(m.id)||(dd.prog[m.id]||0)<m.n)return;dd.claimed.push(m.id);await addCoins(m.c);if(sheetOpen())openSheet(vGame(),true);render()},
- claimAch:async d=>{const g=G(),a=ACHS.find(x=>x.id===d.id);if(!a||g.ach.includes(a.id)||!a.ok())return;g.ach.push(a.id);await addCoins(a.c);openSheet(vGame(),true);render()},
- shopItem:async d=>{const g=G(),it=SHOP.find(x=>x.id===d.id);if(!it)return;
-  if(!g.owned.includes(it.id)){if(g.coins<it.p){toast(`Te faltan ${it.p-g.coins} monedas`);return}if(!confirm(`¿Comprar «${it.n}» por ${it.p} monedas?`))return;g.coins-=it.p;g.owned.push(it.id);if(it.k==='d')g.decor.push(it.v);else g.eq[it.k]=it.v;await saveG();toast('¡Comprado y colocado!')}
-  else if(it.k==='d'){g.decor=g.decor.includes(it.v)?g.decor.filter(x=>x!==it.v):[...g.decor,it.v];await saveG()}
+ claim:async d=>{const k=d.p||'d',st=periodState(k),m=PERIODS[k].list.find(x=>x.id===d.id);if(!m||st.claimed.includes(m.id)||(st.prog[m.id]||0)<m.n)return;st.claimed.push(m.id);await addCoins(m.c);if(sheetOpen())openSheet(vGame(),true);render()},
+ claimAch:async d=>{const g=G(),a=ACHS.find(x=>x.id===d.id);if(!a||g.ach.includes(a.id)||a.v()<a.n)return;g.ach.push(a.id);await addCoins(a.c);openSheet(vGame(),true);render()},
+ shopItem:async d=>{const g=G(),it=SHOPMAP[d.id];if(!it)return;
+  if(!g.owned.includes(it.id)){if(!seasonOk(it)){toast('Solo disponible en temporada');return}if(g.coins<it.p){toast(`Te faltan ${(it.p-g.coins).toLocaleString('es-ES')} monedas`);return}if(!confirm(`¿Comprar «${it.n}» por ${it.p.toLocaleString('es-ES')} monedas?`))return;g.coins-=it.p;g.owned.push(it.id);if(it.k==='d')g.slots[it.slot]=it.v;else g.eq[it.k]=it.v;await saveG();toast('¡Comprado y colocado!')}
+  else if(it.k==='d'){g.slots[it.slot]=g.slots[it.slot]===it.v?null:it.v;await saveG()}
   else{g.eq[it.k]=it.v;await saveG()}
   openSheet(vGame(),true);render()},
  wkWeek:d=>{UI.wkStart=mondayOf(+d.v);render()},
