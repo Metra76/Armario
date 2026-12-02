@@ -310,7 +310,9 @@ const wxToday=()=>S.meta.wx&&S.meta.wx.date===today()?S.meta.wx:null;
 
 /* ========== fotos ========== */
 function hexRgb(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
-function nearest(r,g,b){let best='gris',bd=1e12;for(const c of COLORS){if(c.hex==='multi')continue;const[R,G,B]=hexRgb(c.hex);const d=(r-R)**2*2+(g-G)**2*4+(b-B)**2*3;if(d<bd){bd=d;best=c.id}}return best}
+function toLab(r,g,b){const f=u=>{u/=255;return u>.04045?((u+.055)/1.055)**2.4:u/12.92};const R=f(r),G=f(g),B=f(b),F=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;const X=F((R*.4124+G*.3576+B*.1805)/.95047),Y=F(R*.2126+G*.7152+B*.0722),Z=F((R*.0193+G*.1192+B*.9505)/1.08883);return[116*Y-16,500*(X-Y),200*(Y-Z)]}
+let LABP=null;
+function nearest(r,g,b){if(!LABP)LABP=COLORS.filter(c=>c.hex!=='multi').map(c=>[c.id,toLab(...hexRgb(c.hex))]);const L=toLab(r,g,b);let best='gris',bd=1e12;for(const[id,P]of LABP){const d=(L[0]-P[0])**2+(L[1]-P[1])**2+(L[2]-P[2])**2;if(d<bd){bd=d;best=id}}return best}
 function detectColor(img){
  const N=48,c=document.createElement('canvas');c.width=N;c.height=N;const x=c.getContext('2d');x.drawImage(img,0,0,N,N);
  const d=x.getImageData(0,0,N,N).data;const cnt={};let used=0,skip=0;
@@ -487,6 +489,28 @@ const promptRate=occ=>`Te adjunto una foto mía con un outfit para: ${OCC[occ].n
 async function copyText(text){
  try{await navigator.clipboard.writeText(text);toast('Copiado. Pégalo en Claude o ChatGPT')}
  catch{openSheet(`<div class="row between"><h2 style="margin:6px 0">Copia este texto</h2><button class="btn sec sm" data-act="close">Cerrar</button></div><textarea class="in" style="height:50vh" readonly>${esc(text)}</textarea>`);const ta=$('#sheetBody textarea');ta.focus();ta.select()}
+}
+
+/* ========== detector gratis en el móvil (beta) ========== */
+let MN=null,MNP=null;
+function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('no se pudo cargar el detector'));document.head.appendChild(sc)})}
+async function loadDetector(){
+ if(MN)return MN;
+ if(!MNP)MNP=(async()=>{if(!window.tf)await loadScript('lib/tf.min.js');if(!window.mobilenet)await loadScript('lib/mobilenet.min.js');MN=await mobilenet.load({version:2,alpha:1.0});return MN})();
+ try{return await MNP}catch(e){MNP=null;throw e}
+}
+const MNMAP=[[/jersey, t-shirt|tee shirt/,'camiseta'],[/sweatshirt/,'sudadera'],[/cardigan/,'jersey'],[/jean|denim/,'vaqueros'],[/miniskirt|overskirt|hoopskirt/,'falda'],[/running shoe/,'zapatillas'],[/loafer|clog/,'zapatos'],[/cowboy boot/,'botas'],[/sandal/,'sandalias'],[/trench coat|fur coat|cloak|poncho|lab coat/,'abrigo'],[/^suit|windsor tie|bow tie/,'americana'],[/bulletproof vest/,'chaleco'],[/military uniform/,'chaqueta'],[/sunglass/,'gafas'],[/backpack|purse|mailbag|wallet/,'bolso'],[/digital watch|stopwatch|analog clock/,'reloj'],[/cowboy hat|sombrero|bonnet|shower cap/,'gorra'],[/swimming trunks/,'shorts'],[/gown/,'vestido'],[/buckle/,'cinturon'],[/brassiere|bikini|maillot/,'top']];
+async function detectType(){
+ if(!FORM?.foto)return;const ref=FORM;ref._det={busy:true};renderForm();
+ try{
+  const m=await loadDetector(),img=new Image();img.src=ref.foto;await img.decode();
+  const preds=await m.classify(img,10),sc={};
+  preds.forEach(pr=>{const n=pr.className.toLowerCase(),hit=MNMAP.find(([re])=>re.test(n));if(hit)sc[hit[1]]=(sc[hit[1]]||0)+pr.probability});
+  const best=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];
+  ref._det=best&&best[1]>=.08?{cat:best[0],p:best[1]}:{none:true};
+  if(!S.meta.autoDet){S.meta.autoDet=true;saveMeta()}
+ }catch(e){ref._det={err:e.message||'error'}}
+ if(FORM===ref)renderForm();
 }
 
 /* ========== IA opcional con clave propia ========== */
@@ -739,7 +763,7 @@ function vDatos(){
  <h2>Pedir ayuda a una IA (gratis)</h2><div class="card"><p class="small" style="margin:0 0 12px">Copia tu armario y pégalo en Claude o ChatGPT para pedir ideas o valoraciones sin gastar nada.</p><button class="btn sec sm" data-act="copyOutfits">Copiar armario + petición</button></div>
  <h2>IA dentro de la app (opcional)</h2><div class="card"><p class="small" style="margin:0 0 10px">Con una clave de Anthropic (console.anthropic.com) la app puede rellenar la ficha desde la foto y valorar tus outfits. Cada uso cuesta fracciones de céntimo. La clave se guarda solo en este móvil y no va en las copias.</p><div class="field" style="margin:10px 0"><label>Clave API</label><input class="in" type="password" data-pk="apiKey" value="${esc(p.apiKey||'')}" placeholder="sk-ant-…" autocomplete="off"></div><div class="field" style="margin:10px 0"><label>Modelo</label><input class="in" data-pk="model" value="${esc(p.model||'')}" placeholder="claude-haiku-5-5"></div></div>
  <h2>Zona peligrosa</h2><button class="btn danger full" data-act="wipe">Borrar todos los datos</button>
- <p class="sub small" style="text-align:center;margin-top:24px">Armario · v3</p>`;
+ <p class="sub small" style="text-align:center;margin-top:24px">Armario · v3.1</p>`;
 }
 
 /* ========== hojas (fichas, formularios) ========== */
@@ -752,11 +776,17 @@ function openForm(item){
  if(item){FORM.step=3;FORM._more=true;FORM._formT=true;FORM._colT=true;FORM.precio=item.precio??'';FORM.valor=item.valor??'';FORM._rev=item.valor!=null}
  renderForm(false);
 }
+function detBlock(f){const d=f._det;
+ if(!d)return`<div class="card" style="margin-bottom:12px"><button class="btn sec full" data-act="detect">🔍 Detectar tipo (beta)</button><div class="sub small" style="margin-top:8px;text-align:center">Gratis, funciona en tu móvil. La primera vez descarga el detector y tarda un poco.</div></div>`;
+ if(d.busy)return`<div class="card" style="margin-bottom:12px;text-align:center">Analizando la foto…</div>`;
+ if(d.cat)return`<div class="card" style="margin-bottom:12px"><div>Parece: <b>${esc(CAT[d.cat].n)}</b> <span class="sub">(${Math.round(Math.min(d.p,1)*100)} % seguro)</span></div><div class="row" style="margin-top:10px"><button class="btn sm" data-act="fcat" data-v="${d.cat}">Sí, es eso</button><span class="sub small">Si no, elígelo abajo</span></div></div>`;
+ if(d.none)return`<div class="card sub" style="margin-bottom:12px">No lo he reconocido. Elígelo tú abajo.</div>`;
+ return`<div class="card" style="margin-bottom:12px">No se pudo usar el detector (${esc(d.err)}). Elígelo tú abajo.</div>`}
 function renderForm(keep=true){
  const f=FORM;if(!f)return;const isNew=!f.id,step=f.step||3;
  const head=`<div class="row between"><h2 style="margin:6px 0">${isNew?'Nueva prenda':'Editar prenda'}</h2><button class="btn sec sm" data-act="close">Cerrar</button></div>${isNew?`<div class="dots">${[1,2,3].map(n=>`<i class="${n===step?'on':''}"></i>`).join('')}</div>`:''}`;
  if(isNew&&step===1){openSheet(`${head}<div class="ftitle" style="font-size:26px;margin-top:8px">Hazle una foto</div><p class="sub" style="margin-top:0">La app detecta el color sola. Si no quieres foto, se usará un dibujo del color que elijas.</p><button class="btn bigbtn" data-act="cam" data-t="form">📷 Hacer foto</button><button class="btn sec bigbtn" data-act="gal" data-t="form">🖼 Elegir de la galería</button><button class="btn ghost bigbtn" data-act="fstep" data-v="2">Sin foto →</button>`,keep);return}
- if(isNew&&step===2){openSheet(`${head}<button class="backlink" data-act="fstep" data-v="1">‹ Foto</button><div class="row" style="gap:14px;align-items:center;margin-bottom:12px">${f.foto?`<div class="mini" style="width:72px;height:90px"><img src="${f.foto}" alt=""></div>`:''}<div class="ftitle" style="font-size:26px;margin:0">¿Qué es?</div></div><div class="tiles">${CATS.map(c=>`<button class="tile" data-act="fcat" data-v="${c.id}">${svgFor(c.id,f.color||'antracita')}${esc(c.n.split(' /')[0])}</button>`).join('')}</div>`,keep);return}
+ if(isNew&&step===2){openSheet(`${head}<button class="backlink" data-act="fstep" data-v="1">‹ Foto</button><div class="row" style="gap:14px;align-items:center;margin-bottom:12px">${f.foto?`<div class="mini" style="width:72px;height:90px"><img src="${f.foto}" alt=""></div>`:''}<div class="ftitle" style="font-size:26px;margin:0">¿Qué es?</div></div>${f.foto?detBlock(f):''}<div class="tiles">${CATS.map(c=>`<button class="tile" data-act="fcat" data-v="${c.id}" ${f._det?.cat===c.id?'style="box-shadow:0 0 0 2px #111"':''}>${svgFor(c.id,f.color||'antracita')}${esc(c.n.split(' /')[0])}</button>`).join('')}</div>`,keep);return}
  const dup=f.cat&&f.color?S.items.filter(i=>i.id!==f.id&&i.cat===f.cat&&i.color===f.color):[];
  const rev=f._rev??(f.cat==='zapatillas');
  let h=`${head}${isNew?`<button class="backlink" data-act="fstep" data-v="2">‹ Tipo de prenda</button>`:''}
@@ -887,6 +917,7 @@ const ACT={
  open:d=>openItem(d.id),
  edit:d=>openForm(byId(d.id)),
  close:()=>closeSheet(),
+ detect:()=>detectType(),
  fcat:d=>{FORM.cat=d.v;if(!FORM._formT)FORM.form=CAT[d.v].f;FORM.step=3;renderForm(false)},
  fstep:d=>{FORM.step=+d.v;renderForm(false)},
  fmore:()=>{FORM._more=!FORM._more;renderForm()},
@@ -949,7 +980,7 @@ document.addEventListener('change',async e=>{
  if(t.dataset.pk){S.prof[t.dataset.pk]=t.value.trim();await saveProf();toast('Guardado');return}
  if(t.id==='fileCam'||t.id==='fileGal'){const file=t.files[0];t.value='';if(!file)return;
   try{const{data,color}=await processPhoto(file);
-   if(photoTarget==='form'&&FORM){FORM.foto=data;if(!FORM._colT&&color){FORM.color=color;toast('Color detectado: '+COL[color].n)}if(!FORM.id&&(FORM.step||3)===1){FORM.step=2;renderForm(false)}else renderForm()}
+   if(photoTarget==='form'&&FORM){FORM.foto=data;if(!FORM._colT&&color){FORM.color=color;toast('Color detectado: '+COL[color].n)}if(!FORM.id&&(FORM.step||3)===1){FORM.step=2;FORM._det=null;renderForm(false);if(S.meta.autoDet)detectType()}else{FORM._det=null;renderForm()}}
    else if(photoTarget==='rate'){RATE.foto=data;RATE.result=null;render()}
   }catch{toast('No se pudo leer la imagen')}}
  if(t.id==='fileImp'){const file=t.files[0];t.value='';if(file)await importFile(file)}
