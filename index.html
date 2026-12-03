@@ -276,6 +276,9 @@ h1{letter-spacing:-.035em}.ftitle{letter-spacing:-.03em}h2{letter-spacing:-.02em
 [data-theme=dark] .cold{background:linear-gradient(135deg,#123049,#0f2234);color:#d8ecff}
 .coldi{font-size:26px;line-height:1}
 .mq .stage img,.mq .stage svg image{image-rendering:auto}
+.demobar{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%) translateY(-80px);z-index:70;background:var(--acc);color:#111;font-weight:800;font-size:12.5px;padding:8px 14px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25),0 0 0 2px rgba(0,0,0,.85);transition:.25s;white-space:nowrap}
+.demobar.show{transform:translateX(-50%)}
+body.demo #view{margin-top:44px}
 </style>
 </head>
 <body>
@@ -288,7 +291,7 @@ h1{letter-spacing:-.035em}.ftitle{letter-spacing:-.03em}h2{letter-spacing:-.02em
  <button data-act="tab" data-tab="prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
 </nav>
 <div id="sheet" class="sheet hidden"><div class="sheet-bg" data-act="close"></div><div class="sheet-panel" id="sheetPanel"><div class="grab"></div><div id="sheetBody"></div></div></div>
-<div id="toast"></div><div id="armFab" class="armfab"><button data-act="armFabBack">‹ <span id="armFabT">Volver</span></button><button data-act="goTop" aria-label="Subir">↑</button></div>
+<div id="toast"></div><button id="demoBar" class="demobar" data-act="demoExit">MODO DEMO · nada se guarda · <u>Salir</u></button><div id="armFab" class="armfab"><button data-act="armFabBack">‹ <span id="armFabT">Volver</span></button><button data-act="goTop" aria-label="Subir">↑</button></div>
 <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fileGal" accept="image/*" hidden>
 <input type="file" id="fileFace" accept="image/*" capture="user" hidden>
@@ -404,7 +407,8 @@ const bgOf=id=>COL[id].hex==='multi'?'conic-gradient(#ee7d2b,#f2c94c,#2e7d4f,#2f
 /* ========== base de datos (IndexedDB) ========== */
 let db;
 function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('armario-db',1);r.onupgradeneeded=()=>{const d=r.result;['items','outfits','colls','kv'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode);const req=fn(t.objectStore(store));t.oncomplete=()=>res(req?req.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+let DEMO=false;
+function tx(store,mode,fn){if(DEMO&&mode!=='readonly')return Promise.resolve();return new Promise((res,rej)=>{const t=db.transaction(store,mode);const req=fn(t.objectStore(store));t.oncomplete=()=>res(req?req.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
 const put=(s,o)=>tx(s,'readwrite',st=>st.put(o));
 const del=(s,id)=>tx(s,'readwrite',st=>st.delete(id));
 const all=s=>tx(s,'readonly',st=>st.getAll());
@@ -1432,7 +1436,7 @@ const TONE={beige:'t',camel:'t',marron:'t',oliva:'t',blanco:'n',negro:'n',gris:'
 let WHYMEM=null;
 function whyMem(){if(!WHYMEM){try{WHYMEM=JSON.parse(localStorage.getItem('armWhy')||'{}')}catch{WHYMEM={}}}return WHYMEM}
 function pickFresh(k,vars){vars=vars.filter(Boolean);if(!vars.length)return'';const m=whyMem(),used=(m[k]||[]).filter(x=>x<vars.length);let pool=vars.map((_,i)=>i).filter(i=>!used.includes(i));if(!pool.length){pool=vars.map((_,i)=>i).filter(i=>i!==used[used.length-1]);m[k]=[]}if(!pool.length)pool=[0];const i=pick(pool);(m[k]=m[k]||[]).push(i);if(m[k].length>vars.length)m[k].shift();return vars[i]}
-function saveWhyMem(){try{localStorage.setItem('armWhy',JSON.stringify(whyMem()))}catch{}}
+function saveWhyMem(){if(DEMO)return;try{localStorage.setItem('armWhy',JSON.stringify(whyMem()))}catch{}}
 const colPh=it=>{const n=nm(it),c=cn(it.color);return n.toLowerCase().includes(c)?n:`${n} (${c})`};
 const PATN={rayas:'las rayas',cuadros:'los cuadros',estampado:'el estampado'};
 const fitWord=it=>{const v=fitOf(it);return v<=35?'de corte ajustado':v>=75?'oversize':v>=60?'de corte holgado':'de corte recto'};
@@ -1519,6 +1523,19 @@ const NECK={
 const fmt1=n=>n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
 function rateHTML(a){const b=(l,v)=>`<div class="row" style="gap:8px;margin-top:6px"><span class="sub small" style="width:86px">${l}</span><div class="bar" style="height:6px"><i style="width:${v*10}%"></i></div><span class="small" style="width:28px;text-align:right;font-weight:700">${fmt1(v)}</span></div>`;return`<div class="rate"><div class="rnum">${fmt1(a.score)}</div><div style="flex:1">${b('Color',a.cs)}${b('Proporción',a.ps)}${b('Ocasión',a.os)}</div></div>`}
 
+/* ========== demo (solo en memoria) ========== */
+function startDemo(){DEMO=true;const I=(cat,color,nombre,o={})=>({id:'demo_'+cat+'_'+color+(o.k||''),cat,color,nombre,marca:o.m||'',estilos:o.e||['Casual'],temporadas:[],form:CAT[cat].f,colls:[],usos:o.u||[],created:'2026-11-01',ts:Date.now()-Math.random()*1e8,estado:'Bueno',estampado:o.p||'liso',color2:o.c2||null,fit:o.f??50,precio:o.pr});
+ const its=[I('camiseta','blanco','Camiseta básica blanca',{m:'Uniqlo',pr:15}),I('camiseta','negro','Camiseta logo negra',{m:'Stüssy',p:'logo',c2:'blanco',f:85,e:['Streetwear']}),I('camiseta','verde','Camiseta verde',{f:70}),I('camisa','celeste','Camisa de rayas',{p:'rayas',c2:'blanco',f:40,e:['Elegante']}),I('polo','marino','Polo azul marino',{m:'Lacoste',e:['Elegante','Casual']}),
+  I('sudadera','gris','Sudadera con capucha gris',{m:'Nike',f:88,e:['Streetwear','Deportivo'],u:['2026-10-20']}),I('sudadera','marino','Sudadera marino',{m:'Champion',f:80,e:['Streetwear']}),I('jersey','burdeos','Jersey de punto burdeos',{f:55}),
+  I('chaqueta','oliva','Chaqueta oversize caqui',{f:90,e:['Streetwear']}),I('chaqueta','negro','Cazadora negra'),I('abrigo','camel','Abrigo largo camel',{e:['Elegante']}),I('abrigo','negro','Plumífero North negro',{m:'The North Face',k:'p'}),I('americana','marino','Americana azul marino',{e:['Elegante','Formal']}),
+  I('vaqueros','vaquero','Vaqueros rectos',{m:"Levi's",pr:90,u:['2026-11-02','2026-11-10','2026-11-18','2026-11-25','2026-11-30']}),I('vaqueros','celeste','Vaqueros baggy claros',{f:95,e:['Streetwear']}),I('pantalon','gris','Pantalón ancho gris',{f:90,e:['Streetwear']}),I('pantalon','negro','Pantalón de vestir negro',{f:25,e:['Elegante']}),I('chandal','negro','Chándal negro',{m:'Adidas',c2:'blanco',e:['Deportivo']}),I('shorts','beige','Bermuda beige'),
+  I('zapatillas','blanco','Air Force 1 blancas',{m:'Nike',e:['Streetwear','Casual']}),I('zapatillas','azul','Jordan 1 High azules',{m:'Jordan',c2:'blanco',e:['Streetwear']}),I('zapatillas','negro','Bambas negras',{k:'n'}),I('botas','marron','Botas marrones'),I('zapatos','negro','Zapatos de vestir',{e:['Elegante','Formal']}),
+  I('gorra','marino','Gorra New Era',{m:'New Era'}),I('gorra','negro','Gorro de lana negro',{k:'g'}),I('gafas','negro','Gafas de sol'),I('reloj','gris','Reloj plateado'),I('cinturon','negro','Cinturón negro'),I('bolso','marron','Bandolera marrón')];
+ S.items=its;S.outfits=[];S.weeks={};S.trips={};
+ S.trips['trip-demo']={id:'trip-demo',dest:'Edimburgo',start:addDays(today(),6),days:4,bag:'cabina',kg:10,items:its.filter(i=>['abrigo','vaqueros','sudadera','botas','camiseta'].includes(i.cat)).slice(0,6).map(i=>i.id),outfits:[],temp:'frio',occ:'viaje',wx:{place:'Edimburgo',min:-2,max:5}};
+ S.prof={...S.prof,nombre:S.prof.nombre||'Demo',estilos:['Streetwear','Casual'],gender:S.prof.gender||'h'};
+ S.game={welcome:true,coins:420,xp:620,cnt:{},streak:{n:3,last:addDays(today(),-1),best:5},owned:[],eq:{},av:{mode:'avatar',skin:'#e8b896',hair:S.prof.gender==='m'?'largo':'tupe',hc:'#3b2416',beard:'no',body:'normal',face:null,bg:'estudio'}};
+ S.meta={...S.meta,seenVer:APPV};HOME=null;OB.cur=null;Object.assign(UI.arm,{open:false,grp:null,coll:null,q:''});tab='home';closeSheet();window.scrollTo(0,0);render();toast('Modo demo: nada se guarda')}
 /* ========== visor 360 ========== */
 let V3V=null;
 async function open360(o){await t3();if(!T3){toast('Tu móvil no puede mostrar el 3D');return}
@@ -1596,7 +1613,7 @@ function render(){
  document.querySelectorAll('#nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  const v=$('#view');v.innerHTML=({home:vHome,arm:vArm,out:vOut,prof:vProf,trip:vTrips})[tab]();if(render.last!==tab){v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');render.last=tab}
 }
-function vWelcome(){return`<div class="welcome"><div class="eyebrow">Bienvenido a Armario</div><h1>Tu armario.<br>Tu estilo.</h1><p class="sub" style="font-size:16px;margin:16px 0 8px;line-height:1.5">Guarda tu ropa, deja que la app te prepare outfits y planifica tu semana. Cumple retos, gana monedas y decora tu habitación.</p><div class="field"><label>¿Cómo te llamas?</label><input class="in" id="wName" placeholder="Tu nombre" value="${esc(P().nombre||'')}"></div><div class="field"><label>Tu muñeco es…</label><div class="chips">${[['h','Chico'],['m','Chica']].map(([v,n])=>`<button class="chip ${(P().gender||'h')===v?'on':''}" data-act="wGender" data-v="${v}">${n}</button>`).join('')}</div></div><button class="btn acc bigbtn" data-act="welcome">Empezar</button></div>`}
+function vWelcome(){return`<div class="welcome"><div class="eyebrow">Bienvenido a Armario</div><h1>Tu armario.<br>Tu estilo.</h1><p class="sub" style="font-size:16px;margin:16px 0 8px;line-height:1.5">Guarda tu ropa, deja que la app te prepare outfits y planifica tu semana. Cumple retos, gana monedas y decora tu habitación.</p><div class="field"><label>¿Cómo te llamas?</label><input class="in" id="wName" placeholder="Tu nombre" value="${esc(P().nombre||'')}"></div><div class="field"><label>Tu muñeco es…</label><div class="chips">${[['h','Chico'],['m','Chica']].map(([v,n])=>`<button class="chip ${(P().gender||'h')===v?'on':''}" data-act="wGender" data-v="${v}">${n}</button>`).join('')}</div></div><button class="btn acc bigbtn" data-act="welcome">Empezar</button><button class="btn sec full" style="margin-top:10px" data-act="demo">Ver una demo sin subir nada</button></div>`}
 function vHome(){
  const g=G();if(!g.welcome&&!S.items.length)return vWelcome();
  const d=capi(new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(new Date())),lv=levelOf(g.xp);
@@ -1773,7 +1790,7 @@ function vDatos(){
  return`<h2>Copia de seguridad</h2><div class="card"><p style="margin:0 0 12px" class="small">Todo se guarda solo en este móvil. Haz copias de vez en cuando y guárdalas en Archivos o iCloud. ${le?`Última: <b>${fmtDate(le)}</b>.`:'Aún no has hecho ninguna.'}</p><div class="row wrap"><button class="btn sm" data-act="export">Exportar copia</button><button class="btn sec sm" data-act="import">Importar copia</button></div></div>
  <h2>Pedir ayuda a una IA (gratis)</h2><div class="card"><p class="small" style="margin:0 0 12px">Copia tu armario y pégalo en Claude o ChatGPT para pedir ideas o valoraciones sin gastar nada.</p><button class="btn sec sm" data-act="copyOutfits">Copiar armario + petición</button></div>
  <h2>IA dentro de la app (opcional)</h2><div class="card"><p class="small" style="margin:0 0 10px">Con una clave de Anthropic (console.anthropic.com) la app puede rellenar la ficha desde la foto y valorar tus outfits. Cada uso cuesta fracciones de céntimo. La clave se guarda solo en este móvil y no va en las copias.</p><div class="field" style="margin:10px 0"><label>Clave API</label><input class="in" type="password" data-pk="apiKey" value="${esc(p.apiKey||'')}" placeholder="sk-ant-…" autocomplete="off"></div><div class="field" style="margin:10px 0"><label>Modelo</label><input class="in" data-pk="model" value="${esc(p.model||'')}" placeholder="claude-haiku-5-5"></div></div>
- <h2>Aspecto</h2><div class="card"><div class="lbl">Color de la app</div><div class="chips" style="margin-bottom:14px">${ACCENTS.map(([c,n])=>`<button class="sw ${(P().accent||'#c8f53c')===c?'on':''}" style="background:${c}" data-act="accent" data-v="${c}" aria-label="${n}"></button>`).join('')}</div><div class="lbl">Fondo (modo claro)</div><div class="chips" style="margin-bottom:14px">${BGTONES.map(([k,n,c])=>`<button class="chip ${(P().bgtone||'crema')===k?'on':''}" data-act="bgtone" data-v="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div><div class="lbl">Modo</div><div class="chips">${[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([v,n])=>chip('theme','theme',v,n,(P().theme||'auto')===v)).join('')}</div><div class="sub small" style="margin-top:8px">Automático sigue el modo claro u oscuro de tu iPhone.</div></div>
+ <h2>Demo</h2><div class="card row between" style="gap:12px"><div class="sub" style="flex:1">Prueba la app con un armario de ejemplo. No toca tus prendas y al salir todo sigue igual.</div><button class="btn sm" data-act="demo">Ver demo</button></div><h2>Aspecto</h2><div class="card"><div class="lbl">Color de la app</div><div class="chips" style="margin-bottom:14px">${ACCENTS.map(([c,n])=>`<button class="sw ${(P().accent||'#c8f53c')===c?'on':''}" style="background:${c}" data-act="accent" data-v="${c}" aria-label="${n}"></button>`).join('')}</div><div class="lbl">Fondo (modo claro)</div><div class="chips" style="margin-bottom:14px">${BGTONES.map(([k,n,c])=>`<button class="chip ${(P().bgtone||'crema')===k?'on':''}" data-act="bgtone" data-v="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div><div class="lbl">Modo</div><div class="chips">${[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([v,n])=>chip('theme','theme',v,n,(P().theme||'auto')===v)).join('')}</div><div class="sub small" style="margin-top:8px">Automático sigue el modo claro u oscuro de tu iPhone.</div></div>
  <h2>Zona peligrosa</h2><button class="btn danger full" data-act="wipe">Borrar todos los datos</button>
  <p class="sub small" style="text-align:center;margin-top:24px">Armario · v8</p>`;
 }
@@ -2049,7 +2066,7 @@ const ACT={
  accent:async d=>{S.prof.accent=d.v;await saveProf();applyTheme();render();toast('Color cambiado')},
  bgtone:async d=>{S.prof.bgtone=d.v;await saveProf();applyTheme();render()},
  tripDelId:async d=>{const t=S.trips[d.id];if(!t||!confirm(`¿Eliminar el viaje a ${t.dest||'tu destino'} y su maleta?`))return;await del('kv',t.id);delete S.trips[t.id];toast('Viaje eliminado');render()},
- swipe:()=>openSwipe(),
+ swipe:()=>openSwipe(),demo:()=>startDemo(),demoExit:()=>location.reload(),
  v360:d=>{const o=V3O[d.id];if(o)open360(o)},v3turn:d=>V3V&&V3V.turn(+d.v),v3auto:()=>{if(V3V)toast(V3V.toggle()?'Girando':'Parado')},
  v3photo:async()=>{if(!V3V)return;const u=V3V.photo(),b=await(await fetch(u)).blob(),f=new File([b],'armario-360.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Mi outfit en Armario'})}catch{}}else{const a=document.createElement('a');a.href=u;a.download='armario-360.png';a.click()}},
  goTop:()=>window.scrollTo({top:0,behavior:'smooth'}),
@@ -2103,6 +2120,7 @@ async function init(){
  render();
 }
 init();
+setInterval(()=>{const b=$('#demoBar');if(b)b.classList.toggle('show',DEMO);document.body.classList.toggle('demo',DEMO)},300);
 </script>
 </body>
 </html>
