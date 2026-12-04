@@ -19,7 +19,7 @@
 :root{--bg:#f4f3f0;--card:#fff;--ink:#0f0f10;--mut:#8c8c90;--line:#e7e5e1;--soft:#efede9;--acc:#c8f53c;--r:22px;--sh:0 1px 2px rgba(16,16,16,.04),0 10px 28px rgba(16,16,16,.07);--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Jakarta",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
-html,body{overflow-x:hidden;max-width:100%}body{overscroll-behavior:none;touch-action:manipulation}
+body{overflow-x:clip;overscroll-behavior:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;letter-spacing:inherit}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
 a{color:inherit}
@@ -59,7 +59,7 @@ h2{font-size:20px;letter-spacing:-.03em;margin:28px 0 12px;font-weight:750}
 .it .t{padding:10px 12px 13px}
 .it .n{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.015em}
 .it .b{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
-nav#nav{position:fixed;left:12px;right:12px;bottom:calc(var(--sab) + 10px);max-width:520px;margin:0 auto;height:68px;border-radius:26px;background:rgba(15,15,16,.94);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);display:flex;justify-content:space-around;align-items:center;padding:0 6px;z-index:20;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+nav#nav{transform:translateZ(0);-webkit-transform:translateZ(0);position:fixed;left:12px;right:12px;bottom:calc(var(--sab) + 10px);max-width:520px;margin:0 auto;height:68px;border-radius:26px;background:rgba(15,15,16,.94);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);display:flex;justify-content:space-around;align-items:center;padding:0 6px;z-index:20;box-shadow:0 12px 30px rgba(0,0,0,.22)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.48);width:62px;position:relative}
 nav button.on{color:#fff}
 nav button.on::after{content:'';position:absolute;bottom:-7px;width:4px;height:4px;border-radius:2px;background:var(--acc)}
@@ -279,6 +279,7 @@ h1{letter-spacing:-.035em}.ftitle{letter-spacing:-.03em}h2{letter-spacing:-.02em
 .demobar{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%) translateY(-80px);z-index:70;background:var(--acc);color:#111;font-weight:800;font-size:12.5px;padding:8px 14px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25),0 0 0 2px rgba(0,0,0,.85);transition:.25s;white-space:nowrap}
 .demobar.show{transform:translateX(-50%)}
 body.demo #view{margin-top:44px}
+.pc.empty[data-act=accMore]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 </style>
 </head>
 <body>
@@ -770,6 +771,15 @@ const seg=(k,opts)=>`<div class="seg">${opts.map(([v,n])=>`<button class="${UI[k
 function liHTML(i,right){return`<button class="li" data-act="open" data-id="${i.id}"><div class="mini">${thumb(i)}</div><div class="tx"><div style="font-weight:600;font-size:15px">${esc(i.nombre)}</div><div class="sub">${esc([CAT[i.cat]?.n,i.marca].filter(Boolean).join(' · '))}</div></div><div class="sub" style="text-align:right">${right||''}</div></button>`}
 const V3O={};let v3n=0;
 function lookHTML(o,where,k){const vid='v'+(++v3n%400);V3O[vid]=o;return`<div class="mq${where==='ob'?' big':''}"><div class="stage" data-act="avatar">${mannequinSVG(o)}<span class="edit-av">${icon('pencil')}</span></div>${piecesHTML(o,where,k)}</div>`}
+function outfitFrom(w,k){return w==='ob'?OB.cur:w==='feed'||w==='home'?HOME:w==='wk'?wkDay(k):w==='saved'?S.outfits.find(x=>x.id===k):w==='tr'?(()=>{const[id,i]=String(k).split('|'),t=S.trips[id];return t&&t.outfits[+i]})():null}
+function autoAcc(o,opts){if(!o)return;const has=new Set([o.pieces.acc,...(o.extra||[])].filter(Boolean).map(id=>byId(id)?.cat));const av=S.items.filter(i=>i.estado!=='Retirada'&&!washing(i)&&grp(i)==='acc');const add=c=>{const it=av.find(c);if(it&&!has.has(it.cat)){(o.extra=o.extra||[]).push(it.id);has.add(it.cat)}};
+ if(opts&&opts.temp==='frio')add(i=>i.cat==='gorra'&&/gorro|beanie|lana/i.test(i.nombre||''));
+ if(opts&&opts.temp==='calor'&&!opts.rain)add(i=>i.cat==='gafas');
+ if(opts&&['trabajo','cita','elegante'].includes(opts.occ))add(i=>i.cat==='reloj')}
+async function saveOutfitPlace(w,k){if(w==='wk'){await wkSave(S.weeks[String(k).split('|')[0]])}else if(w==='saved'){const o=outfitFrom(w,k);if(o)await put('outfits',o)}else if(w==='tr'){const t=S.trips[String(k).split('|')[0]];if(t)await tripSave(t)}}
+function openAccPick(w,k){const o=outfitFrom(w,k);if(!o)return;const inn=new Set([o.pieces.acc,...(o.extra||[])].filter(Boolean)),cats=new Set([...inn].map(id=>byId(id)?.cat));
+ const list=S.items.filter(i=>i.estado!=='Retirada'&&grp(i)==='acc'&&!inn.has(i.id)).sort((a,b)=>(cats.has(a.cat)?1:0)-(cats.has(b.cat)?1:0));
+ openSheet(`<div class="row between"><h2 style="margin:6px 0">Añadir complemento</h2><button class="btn sec sm" data-act="close">Cerrar</button></div>${list.length?`<p class="sub" style="margin-top:0">Toca uno para ponérselo al muñeco.</p><div class="grid">${list.map(i=>`<button class="it" data-act="accPut" data-w="${w}" data-k="${esc(String(k??''))}" data-id="${i.id}"><div class="ph">${thumb(i)}</div><div class="nm">${esc(i.nombre)}</div>${cats.has(i.cat)?'<div class="sub small">Ya llevas uno de este tipo</div>':''}</button>`).join('')}</div>`:`<div class="empty-state">No te quedan complementos por añadir. Añade gorras, gafas, relojes, cinturones o bolsos a tu armario.</div>`}`)}
 function piecesHTML(o,where,k){
  const ed=where==='ob',wk=where==='wk'||where==='tr',wa=where==='tr'?'trswap':'wswap',p=o.pieces;
  const slots=['outer','mid',p.full?'full':'top',...(p.full?[]:['bottom']),'shoes','acc'];
@@ -778,7 +788,7 @@ function piecesHTML(o,where,k){
   if(!it)return((ed||wk)&&['outer','mid','acc'].includes(sl))?`<button class="pc empty" data-act="${wk?wa:'swap'}" data-k="${k??''}" data-s="${sl}">+ ${SLOTN[sl]}</button>`:'';
   const lk=ed&&OB.locks[sl]===it.id;
   return`<div class="pc" data-act="open" data-id="${it.id}">${thumb(it)}<span class="tag">${esc(SLOTN[sl])}</span>${ed?`<div class="ctl"><button data-act="lock" data-s="${sl}" class="${lk?'on':''}" aria-label="Fijar">${icon(lk?'lock':'unlock')}</button><button data-act="swap" data-s="${sl}" aria-label="Cambiar">${icon('swap')}</button></div>`:wk?`<div class="ctl"><button data-act="${wa}" data-k="${k}" data-s="${sl}" aria-label="Cambiar">${icon('swap')}</button></div>`:''}</div>`;
- }).join('')}</div>`;
+ }).join('')}${(o.extra||[]).map(id=>byId(id)).filter(Boolean).map(it=>`<div class="pc" data-act="open" data-id="${it.id}">${thumb(it)}<span class="tag">${esc(CAT[it.cat].n.split(' /')[0])}</span><div class="ctl"><button data-act="accDel" data-w="${where}" data-k="${esc(String(k??''))}" data-id="${it.id}" aria-label="Quitar">✕</button></div></div>`).join('')}${['ob','feed','wk','saved','tr'].includes(where)&&S.items.some(i=>grp(i)==='acc')?`<button class="pc empty" data-act="accMore" data-w="${where}" data-k="${esc(String(k??''))}"><span style="font-size:20px;line-height:1">+</span><span style="font-size:11px;line-height:1.1">Complemento</span></button>`:''}</div>`;
 }
 const isStandalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 
@@ -869,7 +879,7 @@ async function drawQR(x,text,X,Y,size,fg){try{const q=(await loadQR())(0,'M');q.
 const accHex=()=>(getComputedStyle(document.documentElement).getPropertyValue('--acc')||'').trim()||'#c8f53c';
 async function makeShare(o,title,fmt){
  const p=o.pieces,order=['outer','mid',p.full?'full':'top',...(p.full?[]:['bottom']),'shoes','acc'];
- const its=order.map(sl=>p[sl]&&byId(p[sl])).filter(Boolean);if(!its.length)return null;
+ const its=[...order.map(sl=>p[sl]&&byId(p[sl])),...(o.extra||[]).map(byId)].filter(Boolean);if(!its.length)return null;
  try{await document.fonts.load('800 40px Jakarta');await document.fonts.load('600 20px Jakarta')}catch{}
  const F='Jakarta,-apple-system,Helvetica,Arial,sans-serif',story=fmt==='story',W=1080,H=story?1920:1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const acc=accHex(),hexes=its.map(i=>COL[i.color]?.hex).filter(h=>h&&h.startsWith('#'));
@@ -965,7 +975,7 @@ function facetDefs(id){
   FACETS=s}
  return`<pattern id="${id}" width="220" height="460" patternUnits="userSpaceOnUse">${FACETS}</pattern>`}
 const HEADC=[100,82],HEADR=[44,47];
-function hairParts(st,c,cap){const P=d=>`<path d="${d}" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="1.1"/>`;let back='',front='';
+function hairParts(st,c,cap){const hg='hg'+(++gid);const P=d=>`<defs><linearGradient id="${hg}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs><path d="${d}" fill="${c}" stroke="rgba(0,0,0,.2)" stroke-width="1.1"/><path d="${d}" fill="url(#${hg})"/>`;let back='',front='';
  const CORTO='M56 84 Q50 30 100 28 Q150 30 144 84 Q140 62 130 54 Q116 62 100 54 Q84 62 70 54 Q60 62 56 84 Z';
  switch(st){
   case'rapado':front=`<path d="M57 76 Q60 36 100 34 Q140 36 143 76 Q132 52 100 50 Q68 52 57 76 Z" fill="${c}" opacity=".85"/>`;break;
@@ -989,26 +999,26 @@ function mannequin2D(o,opt={}){
  const det=it=>{if(hexOf(it.color2))return hexOf(it.color2);const h=it.hex||hexOf(it.color);return h&&lum(h)<.35?'rgba(255,255,255,.42)':'rgba(0,0,0,.26)'};
  const shade=it=>{const h=it.hex||hexOf(it.color);return h&&lum(h)<.3?'rgba(255,255,255,.14)':'rgba(0,0,0,.14)'};
  const shId='shd'+(++gid),dsId='ds'+(++gid),fcId='fc'+(++gid);
- defs+=`<linearGradient id="${shId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".68" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient><filter id="${dsId}" x="-15%" y="-10%" width="130%" height="125%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".22"/></filter>`+facetDefs(fcId);
- const P=(d,f,x='')=>`<path d="${d}" fill="${f}" stroke="rgba(0,0,0,.32)" stroke-width="1.4" stroke-linejoin="round" ${x}/><path d="${d}" fill="url(#${shId})"/><path d="${d}" fill="url(#${fcId})"/>`;
+ defs+=`<linearGradient id="${shId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".22" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".30"/></linearGradient><linearGradient id="${shId}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><radialGradient id="${shId}h" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".28" stop-color="#fff" stop-opacity=".12"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></radialGradient><radialGradient id="${shId}s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="${dsId}" x="-15%" y="-10%" width="130%" height="125%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".22"/></filter>`+facetDefs(fcId);
+ const P=(d,f,x='')=>`<path d="${d}" fill="${f}" stroke="rgba(0,0,0,.2)" stroke-width="1.2" stroke-linejoin="round" ${x}/><path d="${d}" fill="url(#${shId})"/><path d="${d}" fill="url(#${shId}v)"/>${f===sk?'':`<path d="${d}" fill="url(#${fcId})" opacity=".8"/>`}`;
  const L=(d,c,w=1.6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
  const mir=d=>d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,(m,x,y)=>`${(200-+x).toFixed(1).replace('.0','')} ${y}`);
  const both=(d,f)=>P(d,f)+P(mir(d),f);
  const LB=(d,c,w)=>L(d,c,w)+L(mir(d),c,w);
  const SC=(s,inner)=>Math.abs(s-1)<.005?inner:`<g transform="matrix(${s.toFixed(3)} 0 0 1 ${(100-100*s).toFixed(2)} 0)">${inner}</g>`;
- const bot=get('bottom'),full=get('full'),sh=get('shoes'),top=get('top'),mid=get('mid'),out=get('outer'),acc=get('acc');
- const isCap=acc&&acc.cat==='gorra';
+ const bot=get('bottom'),full=get('full'),sh=get('shoes'),top=get('top'),mid=get('mid'),out=get('outer'),acc=get('acc'),ACCS=[acc,...((o&&o.extra)||[]).map(byId)].filter(Boolean).filter((x,i,arr)=>arr.findIndex(y=>y.cat===x.cat)===i);
+ const isCap=ACCS.some(x=>x.cat==='gorra');
  let s=avatar&&av.bg&&av.bg!=='estudio'&&!opt.noBg?bgSVG(av.bg):'';
  s+=`<ellipse cx="100" cy="407" rx="66" ry="8" fill="rgba(0,0,0,.13)"/>`;
  const hp=avatar&&!av.face?hairParts(av.hair,av.hc,isCap&&!['largo','mullet'].includes(av.hair)):{back:'',front:''};
  if(avatar&&!av.face&&isCap&&['largo','mullet'].includes(av.hair))hp.front='';
- let hd=hp.back,b='';
+ let hd='',b='';
  // cuerpo
  b+=both('M75 250 L99 250 L98.5 384 L76 384 Z',sk);
  b+=both('M68 144 Q55 146 51 164 L44 246 L60 248 L65 184 Z',sk);
- b+=`<circle cx="52" cy="256" r="10.5" fill="${sk}" stroke="rgba(0,0,0,.3)" stroke-width="1.3"/><circle cx="148" cy="256" r="10.5" fill="${sk}" stroke="rgba(0,0,0,.3)" stroke-width="1.3"/>`;
+ b+=`<circle cx="52" cy="256" r="10.5" fill="${sk}" stroke="rgba(0,0,0,.2)" stroke-width="1.2"/><circle cx="52" cy="256" r="10.5" fill="url(#${shId}h)"/><circle cx="148" cy="256" r="10.5" fill="${sk}" stroke="rgba(0,0,0,.2)" stroke-width="1.2"/><circle cx="148" cy="256" r="10.5" fill="url(#${shId}h)"/>`;
  b+=P('M66 142 Q100 134 134 142 L132 200 Q130 230 132 256 L68 256 Q70 230 68 200 Z',sk);
- b+=P('M90 118 L110 118 L111 146 L89 146 Z',sk);
+ b+=P('M90 118 L110 118 L111 146 L89 146 Z',sk)+`<ellipse cx="100" cy="133" rx="13" ry="6" fill="rgba(0,0,0,.2)"/>`;
  // calcetines
  const shortB=!full&&bot&&['shorts','falda'].includes(bot.cat)||(full&&!bot);
  if(sh&&shortB&&!['botas','sandalias'].includes(sh.cat)){b+=both('M75.5 336 L98.5 336 L98.5 384 L76 384 Z','#f6f5f1')+LB('M76 340 L98 340 M76 344 L98 344','rgba(0,0,0,.13)',1)}
@@ -1044,10 +1054,10 @@ function mannequin2D(o,opt={}){
   if(c==='camisa')r+=both('M88 134 L100 149 L93 157 L82 138 Z',f)+L(`M100 149 L100 ${hem+5}`,dc,1.2)+[162,180,198,216,234].map(y=>`<circle cx="103" cy="${y}" r="1.5" fill="${dc}"/>`).join('')+L('M74 170 L86 170 L86 180 L74 180 Z',dc,1);
   if(it.estampado==='logo')r+=c==='sudadera'||c==='camiseta'?`<rect x="86" y="${c==='sudadera'?184:168}" width="28" height="16" rx="5" fill="${hexOf(it.color2)||dc}"/>`:`<circle cx="84" cy="168" r="5" fill="${hexOf(it.color2)||dc}"/>`;
   return SC(sc,r)};
- if(top)b+=drawTop(top,mid?262:258,0);
+ if(top)b+=`<g filter="url(#${dsId})">${drawTop(top,mid?262:258,0)}</g>`;
  if(mid){b+=`<g filter="url(#${dsId})">${drawTop(mid,254,1)}</g>`;if(top&&top.cat==='camisa')b+=both('M88 134 L100 149 L93 157 L82 138 Z',fillOf(top))}
- const belt=acc&&acc.cat==='cinturon';
- if(belt&&(!out||['chaleco','chaqueta'].includes(out.cat)))b+=P('M66 244 L134 244 L134 255 L66 255 Z',fillOf(acc))+`<rect x="89" y="240.5" width="22" height="17" rx="7" fill="#d9b44a" stroke="rgba(0,0,0,.3)" stroke-width="1.2"/><rect x="94" y="245" width="12" height="8" rx="3" fill="#f2d77a"/>`;
+ const belt=ACCS.find(x=>x.cat==='cinturon');
+ if(belt&&!(mid&&['sudadera','jersey'].includes(mid.cat))&&!(top&&['sudadera','jersey'].includes(top.cat))&&(!out||['chaleco','chaqueta'].includes(out.cat)))b+=P('M66 244 L134 244 L134 255 L66 255 Z',fillOf(belt))+`<rect x="89" y="240.5" width="22" height="17" rx="7" fill="#d9b44a" stroke="rgba(0,0,0,.3)" stroke-width="1.2"/><rect x="94" y="245" width="12" height="8" rx="3" fill="#f2d77a"/>`;
  if(out){const f=fillOf(out),c=out.cat,dc=det(out),fv=fitF(out),sc=1.05+.12*fv;let g='';const puffer=/plum|puffer|acolch|north|nuptse/i.test((out.nombre||'')+' '+(out.marca||''));
   const hem=(c==='abrigo'&&!puffer?328:c==='americana'?276:c==='abrigo'?272:262)+Math.max(0,fv)*6;
   if(c==='chaleco'){g+=both(`M73 140 L90 134 L94 150 L94 ${hem} L64 ${hem} Q66 232 65 200 L69 160 Z`,f)+[166,190,214,238].map(y=>LB(`M67 ${y} L94 ${y}`,shade(out),1.4)).join('')+LB('M92 136 L94 ${hem}'.replace('${hem}',hem),dc,1.4)}
@@ -1057,20 +1067,20 @@ function mannequin2D(o,opt={}){
    else{g+=both('M82 134 L91 126 L97 140 L92 148 Z',shade(out))+LB(`M92 150 L92 ${hem}`,dc,1.6).replace(/stroke-linecap="round"/g,'stroke-dasharray="1.6 1.8"')+LB(`M64 ${hem-7} L92 ${hem-7}`,dc,1.8)+LB(`M72 ${hem-48} L72 ${hem-24}`,dc,1.4);if(puffer)g+=[164,190,216,242].map(y=>LB(`M64 ${y} Q78 ${y+3} 92 ${y}`,shade(out),1.6)).join('')+LB('M44 186 L64 190 M40 220 L62 224','rgba(0,0,0,.14)',1.4)}}
   b+=`<g filter="url(#${dsId})">${SC(sc,g)}</g>`}
  if(belt&&out&&!['chaleco','chaqueta'].includes(out.cat)){}
- if(acc){const f=fillOf(acc),c=acc.cat;
+ for(const acc of ACCS){const f=fillOf(acc),c=acc.cat;
   if(c==='reloj')b+=`<rect x="43" y="238" width="18" height="11" rx="3.5" fill="${f}" stroke="rgba(0,0,0,.35)"/><circle cx="52" cy="243.5" r="3.2" fill="#f4f4f2" stroke="rgba(0,0,0,.25)"/>`;
   else if(c==='bolso'){if(/mochila/i.test(acc.nombre||''))b+=both('M73 141 L81 140 L84 216 L76 216 Z',f);else b+=L('M74 140 L130 224',f,4.5)+P('M114 218 Q114 212 120 212 L144 212 Q150 212 150 218 L150 240 Q150 246 144 246 L120 246 Q114 246 114 240 Z',f)+L('M116 222 L148 222','rgba(0,0,0,.18)',1.2)}
   else if(c==='otro')b+=L('M86 140 Q100 166 114 140','#d9b44a',2)+`<circle cx="100" cy="158" r="3.4" fill="#d9b44a" stroke="rgba(0,0,0,.25)"/>`}
  const bs=(avatar?({delgado:.92,normal:1,fuerte:1.1}[av.body]||1):1)*(P().gender==='m'?.93:1);
- let fig=`<g transform="matrix(1 0 0 .84 0 65.3)">${SC(bs,b)}</g>`;s+='';
+ let fig=`<g transform="translate(0 46)">${hp.back}</g><g transform="matrix(1 0 0 .84 0 65.3)">${SC(bs,b)}</g>`;s+='';
  // cabeza
  const[hx,hy]=HEADC,[rx,ry]=HEADR,headD=`M${hx-rx} ${hy} A${rx} ${ry} 0 1 0 ${hx+rx} ${hy} A${rx} ${ry} 0 1 0 ${hx-rx} ${hy} Z`;
  hd+=`<ellipse cx="57" cy="88" rx="7.5" ry="10.5" fill="${sk}" stroke="rgba(0,0,0,.3)" stroke-width="1.3"/><ellipse cx="143" cy="88" rx="7.5" ry="10.5" fill="${sk}" stroke="rgba(0,0,0,.3)" stroke-width="1.3"/>`;
  if(avatar&&av.face){const id='fcl'+(++gid);hd+=`<clipPath id="${id}"><ellipse cx="${hx}" cy="${hy}" rx="${rx-1}" ry="${ry-1}"/></clipPath>`+P(headD,sk)+`<image href="${av.face}" x="${hx-rx}" y="${hy-ry}" width="${rx*2}" height="${ry*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><ellipse cx="${hx}" cy="${hy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="1.4"/>`}
- else{hd+=P(headD,sk);
+ else{hd+=P(headD,sk)+`<path d="${headD}" fill="url(#${shId}h)"/><ellipse cx="82" cy="56" rx="15" ry="9" fill="url(#${shId}s)" opacity=".55" transform="rotate(-18 82 56)"/>`;
   if(avatar){const bc=av.hc||'#2b1d14';
    hd+=L('M72 71 Q81 65 91 70',bc,3.6)+L('M128 71 Q119 65 109 70',bc,3.6);
-   hd+=`<ellipse cx="83" cy="87" rx="5" ry="6.6" fill="#1d1612"/><ellipse cx="117" cy="87" rx="5" ry="6.6" fill="#1d1612"/><circle cx="84.8" cy="84.4" r="1.8" fill="#fff"/><circle cx="118.8" cy="84.4" r="1.8" fill="#fff"/>`;
+   hd+=`<ellipse cx="83" cy="87" rx="5" ry="6.6" fill="#1d1612"/><ellipse cx="117" cy="87" rx="5" ry="6.6" fill="#1d1612"/><circle cx="84.8" cy="84.2" r="2.1" fill="#fff"/><circle cx="118.8" cy="84.2" r="2.1" fill="#fff"/><circle cx="81.6" cy="89.6" r=".9" fill="#fff" opacity=".8"/><circle cx="115.6" cy="89.6" r=".9" fill="#fff" opacity=".8"/>`;
    if(P().gender==='m')hd+=L('M78 82 L75 79 M80.5 80.6 L79 77 M122 82 L125 79 M119.5 80.6 L121 77','#1d1612',1.4);
    hd+=`<ellipse cx="71" cy="101" rx="7.5" ry="4.2" fill="#ff6b6b" opacity=".22"/><ellipse cx="129" cy="101" rx="7.5" ry="4.2" fill="#ff6b6b" opacity=".22"/>`;
    hd+=L('M96.5 97 Q100 101.5 103.5 97','rgba(0,0,0,.35)',1.8);
@@ -1079,7 +1089,7 @@ function mannequin2D(o,opt={}){
    if(av.beard==='bigote')s+=`<path d="M88 104.5 Q100 97.5 112 104.5 Q100 107 88 104.5 Z" fill="${bc}"/>`}
   else hd+=`<ellipse cx="83" cy="88" rx="3" ry="4" fill="rgba(0,0,0,.08)"/><ellipse cx="117" cy="88" rx="3" ry="4" fill="rgba(0,0,0,.08)"/>`;
   hd+=hp.front}
- if(acc){const f=fillOf(acc),c=acc.cat;
+ for(const acc of ACCS){const f=fillOf(acc),c=acc.cat;
   if(c==='gorra'){if(/gorro|beanie|lana/i.test(acc.nombre||''))hd+=P('M54 82 Q52 20 100 18 Q148 20 146 82 Z',f)+L('M55 70 Q100 62 145 70 M55 76 Q100 68 145 76',det(acc),1.4)+[70,85,100,115,130].map(x=>L(`M${x} 30 L${x} 64`,shade(acc),1)).join('');
    else hd+=P('M55 74 Q54 24 100 22 Q146 24 145 74 Z',f)+L('M100 24 L100 72 M76 30 Q70 50 72 72 M124 30 Q130 50 128 72',shade(acc),1.2)+`<circle cx="100" cy="23" r="3.2" fill="${det(acc)}"/>`+P('M60 64 Q100 54 140 64 Q146 80 100 81 Q54 80 60 64 Z',f)+`<path d="M60 64 Q100 54 140 64 Q146 80 100 81 Q54 80 60 64 Z" fill="rgba(0,0,0,.18)"/>`+L('M64 72 Q100 64 136 72',shade(acc),1.4)}
   else if(c==='gafas'){const h=hexOf(acc.color)||'#111',sun=lum(h)<.35;hd+=`<rect x="69" y="78" width="27" height="19" rx="8" fill="${sun?'rgba(15,15,18,.82)':'rgba(255,255,255,.18)'}" stroke="${sun?'#111':h}" stroke-width="2.6"/><rect x="104" y="78" width="27" height="19" rx="8" fill="${sun?'rgba(15,15,18,.82)':'rgba(255,255,255,.18)'}" stroke="${sun?'#111':h}" stroke-width="2.6"/>`+L('M96 85 Q100 82 104 85',sun?'#111':h,2.4)+L('M69 84 L58 82 M131 84 L142 82',sun?'#111':h,2.2)+(sun?L('M74 83 L80 81 M109 83 L115 81','rgba(255,255,255,.5)',1.6):'')}}
@@ -1121,7 +1131,78 @@ const MONTHLY=[
  {id:'m_forgot8',t:'Rescata 8 prendas olvidadas',ev:'forgot',n:8,c:300,ic:'🕸'},
  {id:'m_trip1',t:'Prepara un viaje',ev:'trip',n:1,c:150,ic:'🧳'},
  {id:'m_plan20',t:'Planifica 20 días',ev:'plan',n:20,c:250,ic:'🗓'}];
-const PERIODS={d:{list:DAILY,n:3,key:()=>today(),f:'daily'},w:{list:WEEKLY,n:3,key:()=>mondayOf(0),f:'weekly'},m:{list:MONTHLY,n:2,key:()=>today().slice(0,7),f:'monthly'}};
+const PERIODS={d:{get list(){return missionPool('d')},n:3,key:()=>today(),f:'daily'},w:{get list(){return missionPool('w')},n:3,key:()=>mondayOf(0),f:'weekly'},m:{get list(){return missionPool('m')},n:2,key:()=>today().slice(0,7),f:'monthly'}};
+const DAILY_X=[
+ {id:'d_acc1',t:'Sal a la calle con un complemento',ev:'wearAcc',n:1,c:15,ic:'🕶'},
+ {id:'d_acc2',t:'Lleva 2 complementos a la vez',ev:'wearAcc2',n:1,c:20,ic:'⌚'},
+ {id:'d_accadd',t:'Añade un complemento extra a un outfit',ev:'accAdd',n:1,c:10,ic:'＋'},
+ {id:'d_swap2',t:'Cambia 2 prendas de un outfit',ev:'swap',n:2,c:10,ic:'🔄'},
+ {id:'d_score9',t:'Consigue un outfit con nota 9 o más',ev:'score9',n:1,c:20,ic:'🏆'},
+ {id:'d_new1',t:'Estrena una prenda que nunca te has puesto',ev:'wearNew',n:1,c:25,ic:'🆕'},
+ {id:'d_mono',t:'Ponte un look monocromo',ev:'wearMono',n:1,c:20,ic:'⚫'},
+ {id:'d_pat',t:'Ponte algo con estampado (rayas, cuadros…)',ev:'wearPat',n:1,c:20,ic:'🦓'},
+ {id:'d_mix',t:'Mezcla algo arreglado con algo deportivo',ev:'wearMix',n:1,c:25,ic:'🎭'},
+ {id:'d_layer3',t:'Lleva 3 capas en un mismo look',ev:'wearLayer3',n:1,c:20,ic:'🧅'},
+ {id:'d_neutral',t:'Ponte un look solo de neutros',ev:'wearNeutral',n:1,c:15,ic:'🤍'},
+ {id:'d_gen5',t:'Genera 5 outfits',ev:'gen',n:5,c:15,ic:'✨'},
+ {id:'d_trabajo',t:'Genera un outfit para trabajo o clase',ev:'genOcc_trabajo',n:1,c:10,ic:'💼'},
+ {id:'d_cita',t:'Genera un outfit para una cita',ev:'genOcc_cita',n:1,c:10,ic:'💘'},
+ {id:'d_fiesta',t:'Genera un outfit de fiesta',ev:'genOcc_fiesta',n:1,c:10,ic:'🪩'},
+ {id:'d_elegante',t:'Genera un outfit para un evento elegante',ev:'genOcc_elegante',n:1,c:10,ic:'🎩'},
+ {id:'d_gym',t:'Genera un outfit para el gimnasio',ev:'genOcc_gym',n:1,c:10,ic:'🏋️'},
+ {id:'d_swipe20',t:'Valora 20 outfits en el probador',ev:'swipe',n:20,c:25,ic:'♥'},
+ {id:'d_avatar',t:'Cambia algo de tu muñeco',ev:'avatar',n:1,c:10,ic:'🧍'},
+ {id:'d_plan3',t:'Planifica 3 días de la semana',ev:'plan',n:3,c:20,ic:'🗓'},
+ {id:'d_save2',t:'Guarda 2 outfits',ev:'save',n:2,c:15,ic:'★'},
+ {id:'d_wash',t:'Marca una prenda como «A lavar»',ev:'wash',n:1,c:10,ic:'🧺'},
+ {id:'d_shop',t:'Compra algo en la tienda',ev:'buy',n:1,c:15,ic:'🛍'}];
+const WEEKLY_X=[
+ {id:'w_acc5',t:'Lleva complemento 5 días',ev:'wearAcc',n:5,c:100,ic:'🕶'},
+ {id:'w_score9x3',t:'Consigue 3 outfits con nota 9 o más',ev:'score9',n:3,c:90,ic:'🏆'},
+ {id:'w_new2',t:'Estrena 2 prendas',ev:'wearNew',n:2,c:110,ic:'🆕'},
+ {id:'w_cols4',t:'Ponte 4 colores distintos esta semana',ev:'wearColNewW',n:4,c:100,ic:'🌈'},
+ {id:'w_occ3',t:'Genera outfits para 3 ocasiones distintas',ev:'genOccNewW',n:3,c:70,ic:'🎯'},
+ {id:'w_mono2',t:'Ponte 2 looks monocromos',ev:'wearMono',n:2,c:90,ic:'⚫'},
+ {id:'w_pat3',t:'Ponte estampados 3 días',ev:'wearPat',n:3,c:100,ic:'🦓'},
+ {id:'w_mix2',t:'Mezcla arreglado y deportivo 2 veces',ev:'wearMix',n:2,c:100,ic:'🎭'},
+ {id:'w_swap10',t:'Cambia 10 prendas en tus outfits',ev:'swap',n:10,c:60,ic:'🔄'},
+ {id:'w_accadd5',t:'Añade 5 complementos extra a outfits',ev:'accAdd',n:5,c:70,ic:'＋'},
+ {id:'w_wear7',t:'Registra lo que llevas los 7 días',ev:'wear',n:7,c:160,ic:'💯'},
+ {id:'w_surp5',t:'Usa «Sorpréndeme» 5 veces',ev:'surprise',n:5,c:50,ic:'🎲'},
+ {id:'w_trip',t:'Prepara la maleta de un viaje',ev:'trip',n:1,c:80,ic:'🧳'}];
+const MONTHLY_X=[
+ {id:'m_score9x10',t:'Consigue 10 outfits con nota 9 o más',ev:'score9',n:10,c:300,ic:'🏆'},
+ {id:'m_acc15',t:'Lleva complemento 15 días',ev:'wearAcc',n:15,c:300,ic:'🕶'},
+ {id:'m_new5',t:'Estrena 5 prendas',ev:'wearNew',n:5,c:350,ic:'🆕'},
+ {id:'m_swipe150',t:'Valora 150 outfits en el probador',ev:'swipe',n:150,c:250,ic:'♥'},
+ {id:'m_save10',t:'Guarda 10 outfits',ev:'save',n:10,c:200,ic:'★'},
+ {id:'m_mono5',t:'Ponte 5 looks monocromos',ev:'wearMono',n:5,c:250,ic:'⚫'}];
+const DOWN=['camiseta','camisa','polo','sudadera','jersey','chaqueta','abrigo','americana','vaqueros','pantalon','chandal','shorts','falda','vestido','zapatillas','botas','zapatos','gorra','gafas','reloj','cinturon','bolso'];
+function missionPool(k){
+ const its=S.items.filter(i=>i.estado!=='Retirada'),cols=[...new Set(its.map(i=>i.color))].filter(c=>COL[c]),cats=[...new Set(its.map(i=>i.cat))].filter(c=>DOWN.includes(c)),brands=[...new Set(its.map(i=>(i.marca||'').trim()).filter(Boolean))].slice(0,12);
+ const catN=c=>CAT[c].n.split(' /')[0].toLowerCase();
+ if(k==='d'){const dyn=[...cols.map(c=>({id:'d_col_'+c,t:`Ponte algo ${cn(c)}`,ev:'wearCol_'+c,n:1,c:20,ic:'🎨'})),...cats.map(c=>({id:'d_cat_'+c,t:`Sal con ${['gafas'].includes(c)?'tus gafas':['zapatillas','botas','zapatos','sandalias'].includes(c)?catN(c):'tu '+catN(c)}`.replace('tu cinturon','tu cinturón'),ev:'wearCat_'+c,n:1,c:15,ic:'👕'})),...brands.map(b=>({id:'d_br_'+b,t:`Lleva algo de ${b}`,ev:'wearBr_'+b,n:1,c:20,ic:'🏷'}))];
+  const extra=P().face?[]:[{id:'d_face',t:'Haz el escáner facial',ev:'face',n:1,c:30,ic:'🙂'}];return[...DAILY,...DAILY_X,...dyn,...extra]}
+ if(k==='w'){const dyn=[...cols.filter(c=>!COL[c].neu).map(c=>({id:'w_col_'+c,t:`Ponte algo ${cn(c)} 2 días`,ev:'wearCol_'+c,n:2,c:90,ic:'🎨'})),...brands.map(b=>({id:'w_br_'+b,t:`Lleva ${b} 3 días`,ev:'wearBr_'+b,n:3,c:100,ic:'🏷'})),...cats.filter(c=>['gorra','gafas','reloj','cinturon','bolso','botas','abrigo','americana','camisa','polo'].includes(c)).map(c=>({id:'w_cat_'+c,t:`Sal con ${catN(c)} 3 días`,ev:'wearCat_'+c,n:3,c:90,ic:'👕'}))];return[...WEEKLY,...WEEKLY_X,...dyn]}
+ return[...MONTHLY,...MONTHLY_X]}
+async function wearEvents(rec){
+ const its=SLOTS.map(s=>byId(rec.pieces[s])).filter(Boolean),ex=(rec.extra||[]).map(byId).filter(Boolean),all=[...its,...ex],g=G(),wk=mondayOf(0);
+ const accs=all.filter(i=>grp(i)==='acc');if(accs.length)await ev('wearAcc');if(accs.length>=2)await ev('wearAcc2');
+ for(const c of new Set(all.map(i=>i.color)))await ev('wearCol_'+c);
+ for(const c of new Set(all.map(i=>i.cat)))await ev('wearCat_'+c);
+ for(const b of new Set(all.map(i=>(i.marca||'').trim()).filter(Boolean)))await ev('wearBr_'+b);
+ if(its.some(i=>(i.usos||[]).length===1))await ev('wearNew');
+ const wear=its.filter(i=>grp(i)!=='acc');
+ if(new Set(wear.map(i=>i.color)).size===1&&wear.length>=3)await ev('wearMono');
+ if(wear.every(i=>COL[i.color]?.neu))await ev('wearNeutral');
+ if(wear.some(i=>i.estampado&&!['liso','logo'].includes(i.estampado)))await ev('wearPat');
+ const st=new Set(wear.flatMap(i=>i.estilos||[]));if((st.has('Elegante')||st.has('Formal'))&&(st.has('Deportivo')||st.has('Streetwear')))await ev('wearMix');
+ if([rec.pieces.top,rec.pieces.mid,rec.pieces.outer].filter(Boolean).length>=3)await ev('wearLayer3');
+ g.wkCols=g.wkCols&&g.wkCols.k===wk?g.wkCols:{k:wk,c:[]};for(const c of new Set(wear.map(i=>i.color)))if(!g.wkCols.c.includes(c)){g.wkCols.c.push(c);await ev('wearColNewW')}
+}
+async function genEvents(o,r){if(!r)return;const g=G(),wk=mondayOf(0);if(o&&o.occ){await ev('genOcc_'+o.occ);g.wkOcc=g.wkOcc&&g.wkOcc.k===wk?g.wkOcc:{k:wk,c:[]};if(!g.wkOcc.c.includes(o.occ)){g.wkOcc.c.push(o.occ);await ev('genOccNewW')}}
+ try{if(analyzeOutfit(r.pieces,o||{}).score>=9)await ev('score9')}catch{}}
+
 const savedN=()=>S.outfits.filter(o=>o.saved).length,photoN=()=>S.items.filter(i=>i.foto).length;
 const ACHS=[
  {id:'it10',t:'10 prendas en tu armario',c:40,v:()=>S.items.length,n:10},
@@ -1248,7 +1329,7 @@ function roomHTML(){
  let s=wallSVG(g.eq.p)+floorSVG(g.eq.f);
  if(sl.rug)s+=decorSVG(sl.rug);
  s+=`<ellipse cx="180" cy="338" rx="96" ry="7" fill="rgba(0,0,0,.14)"/><rect x="100" y="52" width="160" height="284" rx="10" fill="${st.frame}"/><rect x="104" y="330" width="10" height="10" fill="${st.frame}"/><rect x="246" y="330" width="10" height="10" fill="${st.frame}"/><rect x="108" y="60" width="144" height="268" rx="4" fill="${st.back}"/><rect x="114" y="84" width="132" height="4" rx="2" fill="#8d8d8d"/>`;
- hang.forEach((it,k)=>{s+=nestSvg(it,112+k*24,86,56,56)});
+ s+=`<clipPath id="wdclip"><rect x="108" y="60" width="144" height="268" rx="4"/></clipPath><g clip-path="url(#wdclip)">`;const hn=Math.min(4,hang.length);hang.slice(0,hn).forEach((it,k)=>{s+=nestSvg(it,hn<2?154:112+k*(88/Math.max(1,hn-1)),86,52,58)});s+='</g>';
  if(st.led)s+=`<rect x="108" y="60" width="144" height="3" fill="#c8f53c" style="filter:drop-shadow(0 0 6px #c8f53c)"/><rect x="108" y="325" width="144" height="3" fill="#c8f53c" style="filter:drop-shadow(0 0 6px #c8f53c)"/>`;
  ['wallL','wallR','shelf','floorL','floorR','front','ceiling'].forEach(k=>{if(sl[k])s+=decorSVG(sl[k])});
  const glow=st.glow?'box-shadow:inset 0 0 0 1.5px #c8f53c,0 0 14px rgba(200,245,60,.35);':'';const glass=st.glass?'border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);':'';
@@ -1261,9 +1342,10 @@ function vGame(){
  <div class="darkcard" style="margin-top:6px"><div class="row between"><div><div class="sub" style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Nivel ${lv.i+1}</div><div class="big" style="font-size:26px">${lv.name}</div></div>${coinsChip()}</div><div class="xpbar"><i style="width:${lv.pct}%"></i></div><div class="sub small" style="margin-top:6px">${lv.next?`${lv.next} monedas ganadas más para el siguiente nivel`:'Nivel máximo'} · Racha: ${g.streak.n||0} día${g.streak.n===1?'':'s'} 🔥</div></div>`;
  h+=`<div class="seg">${[['mis','Misiones'],['shop','Tienda'],['ach','Logros']].map(([v,n])=>`<button class="${seg===v?'on':''}" data-act="gseg" data-v="${v}">${n}</button>`).join('')}</div>`;
  if(seg==='mis'){
+  const left=(()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const h=Math.floor((m-n)/36e5),mi=Math.floor((m-n)%36e5/6e4);return`${h} h ${mi} min`})();
   const blk=(k,title,sub)=>{const st=periodState(k),list=PERIODS[k].list;return`<h2 style="margin-top:16px">${title} <span class="sub">${sub}</span></h2><div class="card">${st.ids.map(id=>{const m=list.find(x=>x.id===id);return m?missionRow(m,st.prog[id]||0,st.claimed.includes(id),'claim',k):''}).join('')}</div>`};
   const dLeft=7-((new Date().getDay()+6)%7),now=new Date(),mLeft=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
-  h+=blk('d','Hoy','cambian a medianoche')+blk('w','Esta semana',`quedan ${dLeft} día${dLeft>1?'s':''}`)+blk('m','Este mes',`quedan ${mLeft} día${mLeft>1?'s':''}`);
+  h+=blk('d','Hoy',`nuevas en ${left}`)+blk('w','Esta semana',`quedan ${dLeft} día${dLeft>1?'s':''}`)+blk('m','Este mes',`quedan ${mLeft} día${mLeft>1?'s':''}`);
  }else if(seg==='ach')h+=`<div class="card" style="margin-top:8px">${ACHS.map(a=>{const cl=g.ach.includes(a.id);return missionRow({id:a.id,t:a.t,n:a.n,c:a.c,ic:'🏆'},cl?a.n:Math.min(a.v(),a.n),cl,'claimAch')}).join('')}</div>`;
  else{
   const card=s=>{const own=g.owned.includes(s.id),eq=s.k==='d'?g.slots[s.slot]===s.v:g.eq[s.k]===s.v,ok=seasonOk(s),[rn,rc]=RAR[s.r||'c'];return`<button class="sitem ${own?'own':''} ${eq?'eq':''}" data-act="shopItem" data-id="${s.id}" ${!ok&&!own?'disabled style="opacity:.5"':''}><div class="pv">${shopPreview(s)}</div><span style="font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${rc}">${rn}${s.season?' · temporada':''}</span><b>${esc(s.n)}</b><div class="pr">${own?(eq?(s.k==='d'?'Colocado · quitar':'En uso'):(s.k==='d'?'Tuyo · colocar':'Tuyo · usar')):!ok?'Vuelve en Navidad':`<span class="coin" style="width:14px;height:14px"></span>${s.p.toLocaleString('es-ES')}`}</div></button>`};
@@ -1291,8 +1373,12 @@ function interiorHTML(){
  o+=shelf(98)+shelf(296)+shelf(406);
  // complementos (balda superior)
  const acc=gi('complementos');
- const ACCB={cap:.69,glasses:.64,watch:.97,belt:.88,bag:.95,other:.75};const accY=(it,h)=>98-(/gorro|beanie|lana/i.test(it.nombre||'')&&it.cat==='gorra'?.7:ACCB[(CAT[it.cat]||CAT.otro).s]||.8)*h;
- o+=zone('complementos',10,10,340,88,acc.length?acc.slice(0,4).map((it,k)=>`<ellipse cx="${68+k*76}" cy="97" rx="22" ry="2.6" fill="rgba(0,0,0,.14)"/>`+nestSvg(it,40+k*76,accY(it,56),56,56)).join(''):ghost('gorra',152,98-.69*56,56,56),'Complementos',acc.length,180,24);
+ const accPick=(()=>{const order=['cinturon','reloj','gorra','gafas','bolso','otro'],r=[];for(const c of order){const it=acc.find(i=>i.cat===c);if(it)r.push(it);if(r.length===4)break}for(const it of acc){if(r.length>=4)break;if(!r.includes(it))r.push(it)}return r})();
+ const jw=`<defs><linearGradient id="jwd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a3c"/><stop offset="1" stop-color="#5e3b25"/></linearGradient><linearGradient id="jwv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a4f"/><stop offset="1" stop-color="#2a1d3a"/></linearGradient><linearGradient id="jwm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f3f8"/><stop offset=".5" stop-color="#c7d9e3"/><stop offset="1" stop-color="#f3f8fb"/></linearGradient></defs>
+  <rect x="300" y="18" width="40" height="52" rx="18" fill="url(#jwd)"/><rect x="304" y="22" width="32" height="44" rx="15" fill="url(#jwm)"/><path d="M310 30 L318 26 M310 38 L324 30" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/><rect x="316" y="70" width="8" height="6" fill="#5e3b25"/>
+  <rect x="22" y="74" width="276" height="22" rx="6" fill="url(#jwd)"/><rect x="26" y="77" width="268" height="12" rx="4" fill="url(#jwv)"/>${[0,1,2].map(k=>`<rect x="${92+k*69}" y="77" width="3" height="12" fill="#5e3b25"/>`).join('')}<rect x="22" y="89" width="276" height="7" rx="3" fill="#4a2e1d"/><circle cx="160" cy="92.5" r="2" fill="#d9b44a"/>`;
+ const ACCB={cap:.69,glasses:.64,watch:.97,belt:.88,bag:.95,other:.75};const accY=(it,h)=>83-(it.cat==='gorra'&&/gorro|beanie|lana/i.test(it.nombre||'')?.7:ACCB[(CAT[it.cat]||CAT.otro).s]||.8)*h;
+ o+=zone('complementos',10,10,340,88,jw+(accPick.length?accPick.map((it,k)=>`<ellipse cx="${57+k*69}" cy="83" rx="22" ry="2.6" fill="rgba(0,0,0,.25)"/>`+nestSvg(it,31+k*69,accY(it,52),52,52)).join(''):ghost('gorra',134,83-.69*52,52,52)),'Joyero',acc.length,150,24);
  // barra con perchas
  o+=`<rect x="18" y="114" width="324" height="5" rx="2.5" fill="#9b9b9b"/>`;
  let hg=['chaquetas','vestidos','camisas','camisetas'].filter(id=>gi(id).length);if(!hg.length)hg=['camisetas'];
@@ -1344,7 +1430,7 @@ async function cropFace(){if(!FACE_SRC)return;const im=FACE_SRC,side=Math.min(im
 
 /* ========== lavadora ========== */
 const washing=i=>!!i.lav&&daysBetween(i.lav,today())<3;
-async function toggleWash(id){const it=byId(id);if(!it)return;it.lav=washing(it)?null:today();await put('items',it);toast(it.lav?'🧺 A lavar: no saldrá en outfits durante 3 días':'✓ Lista para ponértela');if(!validOutfit(HOME)||(HOME&&SLOTS.some(sl=>HOME.pieces[sl]===id)))HOME=null;openItem(id);render()}
+async function toggleWash(id){const it=byId(id);if(!it)return;it.lav=washing(it)?null:today();await put('items',it);if(it.lav)ev('wash');toast(it.lav?'🧺 A lavar: no saldrá en outfits durante 3 días':'✓ Lista para ponértela');if(!validOutfit(HOME)||(HOME&&SLOTS.some(sl=>HOME.pieces[sl]===id)))HOME=null;openItem(id);render()}
 
 /* ========== lista de deseos ========== */
 let WFORM=null;
@@ -1448,17 +1534,14 @@ async function tripWx(t){
 async function tripGen(t){const out=[],avoid={};for(let k=0;k<t.days;k++){const r=generate({occ:t.occ,temp:t.temp,pool:t.items,avoid:{...avoid}});out.push(r?{pieces:r.pieces,why:r.why,occ:t.occ,temp:t.temp}:null);if(r)SLOTS.forEach(sl=>{const id=r.pieces[sl];if(id)avoid[id]=(avoid[id]||0)+.5})}t.outfits=out;await tripSave(t);ev('trip');ev('gen')}
 
 /* ========== resumen del mes, novedades y trucos ========== */
-const APPV='v11';
+const APPV='v12';
 const CHANGELOG=[
- '🧍 Vuelve el muñeco dibujado, pulido: bambas de perfil que parecen bambas de verdad, colores exactos sacados de tus fotos y versión de chica.',
- '👕 Prendas redibujadas con detalle: capucha y cordones, cuellos, botones, cremalleras, costuras de vaquero, bandas de chándal, cinturón enrollado con hebilla…',
- '🚪 Armario por dentro: la ropa cuelga de verdad de las perchas, los complementos se apoyan en la balda y el calzado en el zapatero.',
- '🚻 Elige muñeco de chico o chica al empezar o en Perfil → Gustos.',
- '❄️ Si vais a estar bajo cero, la app os recuerda la térmica, la bufanda, los guantes y el gorro.',
- '🔔 Avisos y misiones en el color de la app, que ahora se leen bien.',
- '⬆️ Botón flotante en el armario para volver o subir sin hacer scroll.',
- '🔤 Tipografía nueva en los títulos.',
- '👀 Modo demo en Perfil → Datos para probarlo todo sin tocar tu armario.'];
+ '🧸 Muñeco con más volumen: luces y sombras tipo figura de vinilo, cabeza con brillo, capas que se separan y ojos con más vida.',
+ '🕶 Varios complementos a la vez: toca «+ Complemento» en cualquier outfit y el muñeco se lo pone (gorra + gafas + reloj + cinturón…).',
+ '🤖 Si hace frío te pone el gorro de lana; con sol, las gafas; en el trabajo o una cita, el reloj.',
+ '💎 Joyero con espejo dentro del armario, con un complemento de cada tipo.',
+ '🎯 Más de 60 misiones nuevas que cambian solas cada día, semana y mes; muchas salen de tu propia ropa (colores, marcas, prendas).',
+ '🔧 Arreglado: el menú de abajo ya no se queda a media pantalla, y la ropa no sobresale del armario cerrado.'];
 const TIPS=[
  {t:'Toca el maniquí de cualquier outfit para personalizar tu muñeco y ponerle tu cara.',a:'avatar',b:'Probar'},
  {t:'¿Te vas de viaje? Prepara la maleta y te hago los outfits con lo que lleves.',a:'trips',b:'Hacer maleta'},
@@ -1639,7 +1722,7 @@ async function scanFace(file){
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(img,0,0);let n=0,R=0,Gg=0,B=0;
   for(const i of[50,280,101,330,205,425]){const[px,py]=P2(i),rad=Math.max(3,Math.round(C*.03));const d=x.getImageData(Math.round(px-rad),Math.round(py-rad),rad*2,rad*2).data;for(let k=0;k<d.length;k+=4){R+=d[k];Gg+=d[k+1];B+=d[k+2];n++}}
   const lab=toLab(R/n,Gg/n,B/n),hue=Math.atan2(lab[2],lab[1])*180/Math.PI;const tone=hue>=60?'calido':hue<=48?'frio':'neutro';
-  P().face={shape,tone,fav:TONES[tone].fav,date:today(),method:'scan',depth:lab[0]>70?'clara':lab[0]>50?'media':'oscura'};await saveProf();FACESCAN={busy:false,err:null};G().cnt.facescan=1;await saveG();openFaceSheet(true);render();
+  P().face={shape,tone,fav:TONES[tone].fav,date:today(),method:'scan',depth:lab[0]>70?'clara':lab[0]>50?'media':'oscura'};await saveProf();ev('face');FACESCAN={busy:false,err:null};G().cnt.facescan=1;await saveG();openFaceSheet(true);render();
  }catch(e){FACESCAN={busy:false,err:'No se pudo usar el escáner en este dispositivo o sin conexión. Puedes hacerlo con las preguntas de abajo.'};openFaceSheet(true)}
 }
 function faceResultHTML(f){const sh=SHAPES[f.shape],tn=TONES[f.tone];return`<div class="card" style="margin-top:12px"><div class="row" style="gap:14px"><svg viewBox="0 0 100 100" width="74" height="74"><path d="${sh.path}" fill="var(--soft)" stroke="var(--ink)" stroke-width="3"/></svg><div><div class="eyebrow">Tu cara</div><div class="big" style="font-size:24px">${sh.n}</div><div class="sub small">Tono ${tn.n.toLowerCase()}${f.depth?' · piel '+f.depth:''}</div></div></div><p class="small" style="margin:12px 0 0">${esc(sh.d)} ${esc(tn.d)}</p></div>
@@ -1665,7 +1748,8 @@ function vFace(){const f=P().face;let h=`<div class="row between"><h2 style="mar
 const openFaceSheet=keep=>openSheet(vFace(),keep);
 
 /* ========== vistas ========== */
-function render(){
+function fixScroll(){requestAnimationFrame(()=>{const mx=Math.max(0,document.documentElement.scrollHeight-innerHeight);if(scrollY>mx)scrollTo(0,mx)})}
+function render(){fixScroll();
  document.querySelectorAll('#nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  const v=$('#view');v.innerHTML=({home:vHome,arm:vArm,out:vOut,prof:vProf,trip:vTrips})[tab]();if(render.last!==tab){v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');render.last=tab}
 }
@@ -1690,8 +1774,8 @@ function vHome(){
  {const up=Object.values(S.trips).filter(t=>t.start>=today()&&daysBetween(today(),t.start)<=14).sort((a,b)=>a.start.localeCompare(b.start))[0];if(up){const n=daysBetween(today(),up.start);h+=`<section class="feed"><div class="fbody row" style="gap:14px">${bagSVG(up.bag,64)}<div style="flex:1"><div class="eyebrow">Tu próximo viaje</div><div class="ftitle sm">${esc(up.dest||'Viaje')} ${n?`en ${n} día${n>1?'s':''}`:'¡hoy!'}</div><div class="sub small">${up.items.length} prendas · ${kgFmt(tripKg(up))} de ${kgFmt(up.kg)}</div></div><button class="btn sm" data-act="tripOpen" data-id="${up.id}">Abrir</button></div></section>`}}
  if(S.items.length>=3&&!P().face)h+=`<section class="feed promo"><div class="fbody row" style="gap:14px;align-items:center"><div class="pbig">${icon('face')}</div><div style="flex:1"><div class="eyebrow">Nuevo</div><div class="ftitle sm">¿Qué te favorece según tu cara?</div><div class="sub small">Un selfie y te digo colores, cuellos, gafas y qué prendas de tu armario te sientan mejor.</div></div></div><div class="fbody" style="padding-top:0"><button class="btn acc full" data-act="face">${icon('camera')} Hacer el escáner facial</button></div></section>`;
  if(canGen({occ:'libre',temp:seasonTemp()}))h+=`<section class="feed swpromo" data-act="swipe"><div class="fbody row" style="gap:14px;align-items:center"><div class="swstack"><span></span><span></span><span>♥</span></div><div style="flex:1"><div class="eyebrow">Probador</div><div class="ftitle sm">Desliza outfits y te aprendo</div><div class="sub small">Derecha si te gusta, izquierda si no. Los outfits del día se adaptan a tu gusto.</div></div><div class="sub" style="font-size:22px">›</div></div></section>`;
- const dd=dailyToday(),nd=dd.ids.filter(id=>(dd.prog[id]||0)>=DAILY.find(m=>m.id===id).n).length;
- h+=`<div class="darkcard"><div class="row between"><div><div class="sub" style="font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">Misiones de hoy · ${nd}/3</div><div class="big" style="font-size:22px;margin-top:2px">${lv.name}</div></div>${coinsChip()}</div><div class="xpbar"><i style="width:${lv.pct}%"></i></div><div style="margin-top:12px">${dd.ids.map(id=>{const m=DAILY.find(x=>x.id===id),pr=dd.prog[id]||0,cl=dd.claimed.includes(id),done=pr>=m.n;return`<div class="row" style="padding:7px 0"><span style="width:26px;text-align:center">${cl?'✅':m.ic}</span><span style="flex:1;font-size:14px;font-weight:600;${cl?'opacity:.5;text-decoration:line-through':''}">${esc(m.t)} <span class="sub">${Math.min(pr,m.n)}/${m.n}</span></span>${!cl&&done?`<button class="btn acc sm" data-act="claim" data-id="${m.id}" data-p="d">+${m.c}</button>`:`<span class="sub small">${cl?'':'+'+m.c}</span>`}</div>`}).join('')}</div><button class="btn full" style="margin-top:12px;background:#fff;color:#111" data-act="game">Retos, logros y tienda</button></div>`;
+ const dd=dailyToday(),dl=PERIODS.d.list,nd=dd.ids.filter(id=>{const m=dl.find(x=>x.id===id);return m&&(dd.prog[id]||0)>=m.n}).length;
+ h+=`<div class="darkcard"><div class="row between"><div><div class="sub" style="font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">Misiones de hoy · ${nd}/3</div><div class="big" style="font-size:22px;margin-top:2px">${lv.name}</div></div>${coinsChip()}</div><div class="xpbar"><i style="width:${lv.pct}%"></i></div><div style="margin-top:12px">${dd.ids.map(id=>{const m=dl.find(x=>x.id===id);if(!m)return'';const pr=dd.prog[id]||0,cl=dd.claimed.includes(id),done=pr>=m.n;return`<div class="row" style="padding:7px 0"><span style="width:26px;text-align:center">${cl?'✅':m.ic}</span><span style="flex:1;font-size:14px;font-weight:600;${cl?'opacity:.5;text-decoration:line-through':''}">${esc(m.t)} <span class="sub">${Math.min(pr,m.n)}/${m.n}</span></span>${!cl&&done?`<button class="btn acc sm" data-act="claim" data-id="${m.id}" data-p="d">+${m.c}</button>`:`<span class="sub small">${cl?'':'+'+m.c}</span>`}</div>`}).join('')}</div><button class="btn full" style="margin-top:12px;background:#fff;color:#111" data-act="game">Retos, logros y tienda</button></div>`;
  if(TIP_I===null)TIP_I=hashStr(today())%TIPS.length;{const tp=TIPS[TIP_I%TIPS.length];h+=`<section class="feed curio"><div class="eyebrow">💡 Truco</div><div class="ftitle sm" style="margin-top:8px">${esc(tp.t)}</div><div class="row" style="margin-top:12px">${tp.a?`<button class="btn sm" data-act="tipGo" data-v="${tp.a}">${esc(tp.b)}</button>`:''}<button class="chip" data-act="tip">Otro truco →</button></div></section>`}
  {const dnow=new Date();if(dnow.getDate()<=5){const pm=new Date(dnow.getFullYear(),dnow.getMonth()-1,1),ym=pm.getFullYear()+'-'+pad(pm.getMonth()+1),ms=monthStats(ym);if(ms.days)h+=`<section class="feed"><div class="fbody"><div class="eyebrow">Tu resumen de ${monthName(ym)}</div><div class="ftitle sm">${ms.days} días registrados · ${ms.used} prendas usadas</div>${ms.star?`<div class="row" style="margin-top:12px;gap:12px"><div class="mini" style="width:64px;height:64px">${thumb(ms.star.it)}</div><div><div class="sub small">Prenda del mes</div><b>${esc(ms.star.it.nombre)}</b><div class="sub small">${ms.star.n} veces${ms.color?' · color del mes: '+esc(COL[ms.color].n.toLowerCase()):''}</div></div></div>`:''}</div></section>`}}
  const cu=curiosities();
@@ -1941,7 +2025,7 @@ function outfitObj(w,id){return w==='ob'?OB.cur:w==='home'?HOME:w==='week'?wkDay
 async function persistOutfit(o,saved){
  let rec=o.savedId?S.outfits.find(x=>x.id===o.savedId):(o.created&&S.outfits.includes(o)?o:null);
  if(!rec){rec={id:uid(),pieces:{},occ:o.occ,temp:o.temp,saved:false,worn:[],created:new Date().toISOString()};S.outfits.push(rec);o.savedId=rec.id}
- if(rec!==o){rec.pieces={...o.pieces};rec.occ=o.occ;rec.temp=o.temp}
+ if(rec!==o){rec.pieces={...o.pieces};rec.extra=[...(o.extra||[])];rec.occ=o.occ;rec.temp=o.temp}
  if(saved)rec.saved=true;
  await put('outfits',rec);return rec;
 }
@@ -1953,6 +2037,7 @@ async function wearOutfit(w,id){
  if(w==='week')await wkSave(S.weeks[String(id).split('|')[0]]);
  for(const s2 of SLOTS){const it=byId(rec.pieces[s2]);if(it){const prev=(it.usos||[]).filter(x=>x!==td).slice(-1)[0];if(prev?daysBetween(prev,td)>=30:daysBetween(it.created,td)>=30){await ev('forgot');break}}}
  if(SLOTS.some(s2=>{const it=byId(rec.pieces[s2]);return it&&COL[it.color]&&!COL[it.color].neu}))await ev('wearColor');
+ await wearEvents(rec);
  await ev('wear');
  toast('Anotado: lo llevas hoy');render();
 }
@@ -2033,13 +2118,13 @@ const ACT={
  fclear:()=>{Object.assign(UI.arm,{cat:null,color:null,estilo:null,temp:null});openFilters();render()},
  seg:d=>{UI[d.k]=d.v;render()},
  ob:d=>{if(d.k==='style')OB.style=OB.style===d.v?null:d.v;else OB[d.k]=d.v;if(d.k==='temp')OB.rain=false;if(OB.cur){OB.cur=generateOB(false)}render()},
- gen:d=>{const r=generateOB(d.s==='1');if(!r)toast('No se pudo generar con estas opciones');else{ev('gen');if(d.s==='1')ev('surprise')}OB.cur=r;render()},
+ gen:d=>{const r=generateOB(d.s==='1');if(!r)toast('No se pudo generar con estas opciones');else{ev('gen');genEvents(obOpts(),r);if(d.s==='1')ev('surprise')}OB.cur=r;autoAcc(r,obOpts());render()},
  lock:d=>{const id=OB.cur.pieces[d.s];if(OB.locks[d.s]===id)delete OB.locks[d.s];else OB.locks[d.s]=id;render()},
- swap:d=>{swapSlot(d.s);render()},
+ swap:d=>{swapSlot(d.s);ev('swap');render()},
  noFocus:()=>{OB.focus=null;render()},
  save:d=>saveOutfit(d.w,d.id),
  wear:d=>wearOutfit(d.w,d.id),
- homeNew:()=>{const wx=wxToday();HOME=generate({occ:ctxToday().occ,temp:wx?.t||seasonTemp(),rain:!!wx?.rain,surprise:true});if(HOME)ev('gen');render()},
+ homeNew:()=>{const wx=wxToday(),o={occ:ctxToday().occ,temp:wx?.t||seasonTemp(),rain:!!wx?.rain,surprise:true};HOME=generate(o);if(HOME){ev('gen');genEvents(o,HOME);autoAcc(HOME,o)}render()},
  editOutfit:d=>{const o=S.outfits.find(x=>x.id===d.id);if(!o)return;OB.occ=o.occ;OB.temp=o.temp;OB.locks={};OB.focus=null;OB.cur={pieces:{...o.pieces},occ:o.occ,temp:o.temp,rain:false,savedId:o.id,why:[]};OB.cur.why=analyzeOutfit(OB.cur.pieces,obOpts()).why;UI.ofSeg='crear';window.scrollTo(0,0);render()},
  delOutfit:async d=>{const o=S.outfits.find(x=>x.id===d.id);if(!o||!confirm('¿Eliminar este outfit guardado?'))return;if((o.worn||[]).length){o.saved=false;await put('outfits',o)}else{await del('outfits',o.id);S.outfits=S.outfits.filter(x=>x!==o)}if(OB.cur?.savedId===o.id)OB.cur.savedId=null;if(HOME?.savedId===o.id)HOME.savedId=null;render()},
  wxHome:async()=>{if(await fetchWx()){HOME=null;render()}},
@@ -2064,7 +2149,7 @@ const ACT={
  claim:async d=>{const k=d.p||'d',st=periodState(k),m=PERIODS[k].list.find(x=>x.id===d.id);if(!m||st.claimed.includes(m.id)||(st.prog[m.id]||0)<m.n)return;st.claimed.push(m.id);await addCoins(m.c);if(sheetOpen())openSheet(vGame(),true);render()},
  claimAch:async d=>{const g=G(),a=ACHS.find(x=>x.id===d.id);if(!a||g.ach.includes(a.id)||a.v()<a.n)return;g.ach.push(a.id);await addCoins(a.c);openSheet(vGame(),true);render()},
  shopItem:async d=>{const g=G(),it=SHOPMAP[d.id];if(!it)return;
-  if(!g.owned.includes(it.id)){if(!seasonOk(it)){toast('Solo disponible en temporada');return}if(g.coins<it.p){toast(`Te faltan ${(it.p-g.coins).toLocaleString('es-ES')} monedas`);return}if(!confirm(`¿Comprar «${it.n}» por ${it.p.toLocaleString('es-ES')} monedas?`))return;g.coins-=it.p;g.owned.push(it.id);if(it.k==='d')g.slots[it.slot]=it.v;else g.eq[it.k]=it.v;await saveG();toast('¡Comprado y colocado!')}
+  if(!g.owned.includes(it.id)){if(!seasonOk(it)){toast('Solo disponible en temporada');return}if(g.coins<it.p){toast(`Te faltan ${(it.p-g.coins).toLocaleString('es-ES')} monedas`);return}if(!confirm(`¿Comprar «${it.n}» por ${it.p.toLocaleString('es-ES')} monedas?`))return;g.coins-=it.p;g.owned.push(it.id);if(it.k==='d')g.slots[it.slot]=it.v;else g.eq[it.k]=it.v;await saveG();ev('buy');toast('¡Comprado y colocado!')}
   else if(it.k==='d'){g.slots[it.slot]=g.slots[it.slot]===it.v?null:it.v;await saveG()}
   else{g.eq[it.k]=it.v;await saveG()}
   openSheet(vGame(),true);render()},
@@ -2080,7 +2165,7 @@ const ACT={
  cancelTarget:()=>{OB.target=null;render()},
  avatar:()=>openAvatar(),
  gameShop:()=>{UI.gSeg='shop';openSheet(vGame())},
- avSet:async d=>{AV()[d.k]=d.v;await saveG();openAvatar(true);render()},
+ avSet:async d=>{AV()[d.k]=d.v;await ev('avatar');openAvatar(true);render()},
  avBuy:async d=>{const g=G(),pr=+d.p||0,id=d.k+'_'+d.v;if(pr&&!g.owned.includes(id)){if(g.coins<pr){toast(`Te faltan ${pr-g.coins} monedas`);return}if(!confirm(`¿Desbloquear «${d.n}» por ${pr} monedas?`))return;g.coins-=pr;g.owned.push(id)}AV()[d.k]=d.v;await saveG();openAvatar(true);render()},
  avFace:async d=>{if(d.v==='del'){AV().face=null;FACE_SRC=null;await saveG();openAvatar(true);render();return}photoTarget='face';$(d.v==='cam'?'#fileFace':'#fileGal').click()},
  wash:d=>toggleWash(d.id),
@@ -2114,7 +2199,7 @@ const ACT={
  tipGo:d=>{const v=d.v;if(v==='swipe')openSwipe();else if(v==='face')ACT.face({});else if(v==='avatar')openAvatar();else if(v==='trips')ACT.trips({});else if(v==='goWeek')ACT.goWeek({});else if(v==='wish')ACT.wish({});else if(v==='consejos'){tab='prof';UI.pfSeg='consejos';window.scrollTo(0,0);render()}},
  face:()=>{FACESCAN={busy:false,err:null};openFaceSheet()},
  faceScan:d=>{photoTarget='scan';$(d.v==='cam'?'#fileFace':'#fileGal').click()},
- faceSet:async d=>{const f=P().face||{shape:'ovalada',tone:'neutro'};f[d.k]=d.v;f.fav=TONES[f.tone].fav;f.method=f.method||'manual';f.date=today();P().face=f;await saveProf();openFaceSheet(true);render()},
+ faceSet:async d=>{const f=P().face||{shape:'ovalada',tone:'neutro'};f[d.k]=d.v;f.fav=TONES[f.tone].fav;f.method=f.method||'manual';f.date=today();P().face=f;await saveProf();ev('face');openFaceSheet(true);render()},
  faceApply:async()=>{const f=P().face;if(!f)return;S.prof.colFav=[...new Set([...(S.prof.colFav||[]),...TONES[f.tone].fav])];S.prof.colAvoid=(S.prof.colAvoid||[]).filter(c=>!S.prof.colFav.includes(c));await saveProf();toast('Colores favoritos actualizados');render()},
  shareFmt:d=>{SHARE.fmt=d.v;renderSharePreview()},
  shareGo:()=>shareGo(),
@@ -2122,7 +2207,10 @@ const ACT={
  accent:async d=>{S.prof.accent=d.v;await saveProf();applyTheme();render();toast('Color cambiado')},
  bgtone:async d=>{S.prof.bgtone=d.v;await saveProf();applyTheme();render()},
  tripDelId:async d=>{const t=S.trips[d.id];if(!t||!confirm(`¿Eliminar el viaje a ${t.dest||'tu destino'} y su maleta?`))return;await del('kv',t.id);delete S.trips[t.id];toast('Viaje eliminado');render()},
- swipe:()=>openSwipe(),demo:()=>startDemo(),demoExit:()=>location.reload(),
+ swipe:()=>openSwipe(),
+ accMore:d=>openAccPick(d.w,d.k),
+ accPut:async d=>{const o=outfitFrom(d.w,d.k);if(!o)return;(o.extra=o.extra||[]).push(d.id);await saveOutfitPlace(d.w,d.k);ev('accAdd');closeSheet();render();toast('Complemento añadido')},
+ accDel:async d=>{const o=outfitFrom(d.w,d.k);if(!o)return;o.extra=(o.extra||[]).filter(x=>x!==d.id);await saveOutfitPlace(d.w,d.k);render()},demo:()=>startDemo(),demoExit:()=>location.reload(),
  v360:d=>{const o=V3O[d.id];if(o)open360(o)},v3turn:d=>V3V&&V3V.turn(+d.v),v3auto:()=>{if(V3V)toast(V3V.toggle()?'Girando':'Parado')},
  v3photo:async()=>{if(!V3V)return;const u=V3V.photo(),b=await(await fetch(u)).blob(),f=new File([b],'armario-360.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Mi outfit en Armario'})}catch{}}else{const a=document.createElement('a');a.href=u;a.download='armario-360.png';a.click()}},
  goTop:()=>window.scrollTo({top:0,behavior:'smooth'}),
