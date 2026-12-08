@@ -1746,12 +1746,12 @@ const sbErr=e=>{const m=(e&&(e.message||e.error_description||e))+'';return/Inval
 const tAgo=t=>{const s=(Date.now()-new Date(t))/1000;return s<60?'ahora':s<3600?`hace ${Math.floor(s/60)} min`:s<86400?`hace ${Math.floor(s/3600)} h`:s<604800?`hace ${Math.floor(s/86400)} d`:new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})};
 const uAv=(name,sz=38)=>`<span class="uav" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px;background:hsl(${[...(name||'?')].reduce((a,c)=>a+c.charCodeAt(0),0)%360} 70% 80%)">${esc((name||'?')[0].toUpperCase())}</span>`;
 async function socLoad(seg,force){if(!force&&SOC.data[seg])return;if(SOC.busy)return;SOC.busy=true;try{
- if(seg==='feed'){const{data,error}=await SB.from('posts').select('*,profiles(username,display_name),ratings(score,user_id),events(title)').order('created_at',{ascending:false}).limit(40);if(error)throw error;SOC.data.feed=data||[]}
- if(seg==='rate'){const{data,error}=await SB.from('posts').select('*,profiles(username),ratings(score,user_id)').neq('user_id',ME.id).order('created_at',{ascending:false}).limit(80);if(error)throw error;SOC.data.rate=(data||[]).filter(p=>!(p.ratings||[]).some(r=>r.user_id===ME.id));SOC.swipeI=0}
+ if(seg==='feed'){const{data,error}=await SB.from('posts').select('*,profiles!posts_user_id_fkey(username,display_name),ratings(score,user_id),events(title)').order('created_at',{ascending:false}).limit(40);if(error)throw error;SOC.data.feed=data||[]}
+ if(seg==='rate'){const{data,error}=await SB.from('posts').select('*,profiles!posts_user_id_fkey(username),ratings(score,user_id)').neq('user_id',ME.id).order('created_at',{ascending:false}).limit(80);if(error)throw error;SOC.data.rate=(data||[]).filter(p=>!(p.ratings||[]).some(r=>r.user_id===ME.id));SOC.swipeI=0}
  if(seg==='ev'){const{data,error}=await SB.from('events').select('*').order('ends_at',{ascending:true});if(error)throw error;SOC.data.ev=data||[]}
  if(seg==='friends'){const{data,error}=await SB.from('friendships').select('requester,addressee,status,req:profiles!friendships_requester_fkey(username),adr:profiles!friendships_addressee_fkey(username)');if(error)throw error;SOC.data.friends=data||[]}
  if(seg==='admin'){const{data,error}=await SB.from('profiles').select('*').order('created_at',{ascending:false});if(error)throw error;SOC.data.admin=data||[]}
-}catch(e){toast(sbErr(e))}SOC.busy=false;if(tab==='soc')render()}
+}catch(e){toast(sbErr(e));SOC.data[seg]=SOC.data[seg]||[]}SOC.busy=false;if(tab==='soc')render()}
 function vSoc(){
  let h=`<div class="topbar"><div><div class="eyebrow">Comunidad</div><h1>Armario Social</h1></div>${ME&&MYP?`<button class="hbtn" data-act="socMe" aria-label="Mi cuenta">${uAv(MYP.username,40)}</button>`:''}</div>`;
  if(DEMO)return h+`<div class="card">La comunidad no está disponible en el modo demo.</div>`;

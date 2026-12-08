@@ -111,7 +111,7 @@ create policy "editar mi perfil" on public.profiles for update
 create or replace function public.protect_profile() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_admin() then new.approved := old.approved; new.is_admin := old.is_admin; end if;
+  if auth.uid() is not null and not public.is_admin() then new.approved := old.approved; new.is_admin := old.is_admin; end if;
   return new;
 end $$;
 drop trigger if exists protect_profile on public.profiles;
