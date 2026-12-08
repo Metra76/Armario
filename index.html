@@ -290,6 +290,19 @@ body.demo #view{margin-top:44px}
 .lbcap{color:#fff;text-align:center;font-size:15px}.lbcap .small{opacity:.75;margin-top:2px}
 .lbx{position:absolute;right:-4px;top:-8px;z-index:2;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.95);color:#111;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .lbact:empty{display:none}
+.soc-seg{margin:4px 0 14px}.soc-seg .badge{display:inline-flex;min-width:18px;height:18px;border-radius:9px;background:#d93025;color:#fff;font-size:11px;align-items:center;justify-content:center;padding:0 5px}
+.uav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;color:#222;flex:none}
+.hbtn{background:none;border:0;padding:0}
+.post{padding:0;overflow:hidden}.phd{display:flex;gap:10px;align-items:center;padding:12px 14px}
+.pimg{background:#111;cursor:zoom-in}.pimg img{display:block;width:100%;height:auto}
+.swcard .pimg{border-radius:18px;overflow:hidden}.swcard .phd{padding:4px 4px 10px}
+.pscore b{font-family:Bricolage,Jakarta,sans-serif;font-size:22px}
+.rate10{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}.rate10 button{height:34px;border-radius:10px;background:var(--soft);font-weight:800;font-size:13px}.rate10 button.on{background:var(--acc);color:#111}
+.soc-auth input,.soc-auth textarea{width:100%}
+.rankr{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.rankr img{width:52px;height:65px;object-fit:cover;border-radius:10px;background:#111}.rkn{width:30px;text-align:center;font-weight:800;font-size:18px}.rks{font-family:Bricolage,Jakarta,sans-serif;font-weight:800;font-size:22px}
+.pickgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pickc{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:8px;text-align:center}.pkimg{background:var(--soft);border-radius:12px;display:flex;justify-content:center}.pkimg svg{width:70%;height:auto}.pickc .nm{font-size:12px;font-weight:700;margin-top:6px}
+.evc{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 26%,var(--card)),var(--card))}
+#nav button{font-size:10.5px}
 </style>
 </head>
 <body>
@@ -299,6 +312,7 @@ body.demo #view{margin-top:44px}
  <button data-act="tab" data-tab="arm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 1 1 2 2v2l9 6.5a1 1 0 0 1-.6 1.8H3.6a1 1 0 0 1-.6-1.8L12 9"/></svg>Armario</button>
  <button class="add" data-act="add" aria-label="Añadir prenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
  <button data-act="tab" data-tab="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2z"/><path d="M19 16l.8 1.7 1.7.8-1.7.8L19 21l-.8-1.7-1.7-.8 1.7-.8z"/></svg>Outfits</button>
+ <button data-act="tab" data-tab="soc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.1 4.7 1.8 5.5 4.6"/></svg>Social</button>
  <button data-act="tab" data-tab="prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
 </nav>
 <div id="sheet" class="sheet hidden"><div class="sheet-bg" data-act="close"></div><div class="sheet-panel" id="sheetPanel"><div class="grab"></div><div id="sheetBody"></div></div></div>
@@ -321,7 +335,7 @@ const eur=n=>Number(n).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 function fmtDate(ymd,long){if(!ymd)return'';const[y,m,d]=ymd.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-ES',long?{weekday:'long',day:'numeric',month:'long',year:'numeric'}:{weekday:'short',day:'numeric',month:'short'})}
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
 
-const ICONS={trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/>',share:'<path d="M12 4v11M7 9l5-5 5 5"/><path d="M5 14v5h14v-5"/>',swap:'<path d="M5 8h13l-3-3M19 16H6l3 3"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',unlock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',star:'<path d="M12 4l2.4 5 5.6.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.6-.8z"/>',sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',bag:'<rect x="5" y="7" width="14" height="13" rx="2.5"/><path d="M9 7V4h6v3M9 11v6M15 11v6"/>',sofa:'<path d="M5 11V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2"/><path d="M3 12h18v5H3zM5 17v2M19 17v2"/>',pencil:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/>',pin:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',washer:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M7 6h2"/>',check:'<path d="M5 12l4 4 10-10"/>',face:'<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 15c1 1.2 2.2 1.7 3.5 1.7s2.5-.5 3.5-1.7"/>'};
+const ICONS={plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/>',share:'<path d="M12 4v11M7 9l5-5 5 5"/><path d="M5 14v5h14v-5"/>',swap:'<path d="M5 8h13l-3-3M19 16H6l3 3"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',unlock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',star:'<path d="M12 4l2.4 5 5.6.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.6-.8z"/>',sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',bag:'<rect x="5" y="7" width="14" height="13" rx="2.5"/><path d="M9 7V4h6v3M9 11v6M15 11v6"/>',sofa:'<path d="M5 11V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2"/><path d="M3 12h18v5H3zM5 17v2M19 17v2"/>',pencil:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/>',pin:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',washer:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M7 6h2"/>',check:'<path d="M5 12l4 4 10-10"/>',face:'<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 15c1 1.2 2.2 1.7 3.5 1.7s2.5-.5 3.5-1.7"/>'};
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
 /* ========== catálogos ========== */
 const CATS=[
@@ -943,7 +957,7 @@ async function makeShare(o,title,fmt){
 }
 async function shareOutfit(o,title){SHARE.o=o;SHARE.t=title;SHARE.fmt=SHARE.fmt||'post';openSheet(`<div class="row between"><h2 style="margin:6px 0">Compartir</h2><button class="btn sec sm" data-act="close">Cerrar</button></div><div class="empty-state">Creando la imagen…</div>`);await renderSharePreview()}
 async function renderSharePreview(){try{const c=await makeShare(SHARE.o,SHARE.t,SHARE.fmt);if(!c)return;SHARE.canvas=c;SHARE.url=c.toDataURL('image/jpeg',.9);
- openSheet(`<div class="row between"><h2 style="margin:6px 0">Compartir</h2><button class="btn sec sm" data-act="close">Cerrar</button></div><div class="seg"><button class="${SHARE.fmt==='post'?'on':''}" data-act="shareFmt" data-v="post">Post / WhatsApp</button><button class="${SHARE.fmt==='story'?'on':''}" data-act="shareFmt" data-v="story">Historia</button></div><img src="${SHARE.url}" alt="" style="width:100%;border-radius:20px;display:block;box-shadow:var(--sh);max-height:62vh;object-fit:contain;background:#111"><button class="btn acc full bigbtn" data-act="shareGo">${icon('share')} Compartir imagen</button>`,true)}catch(e){toast('No se pudo crear la imagen')}}
+ openSheet(`<div class="row between"><h2 style="margin:6px 0">Compartir</h2><button class="btn sec sm" data-act="close">Cerrar</button></div><div class="seg"><button class="${SHARE.fmt==='post'?'on':''}" data-act="shareFmt" data-v="post">Post / WhatsApp</button><button class="${SHARE.fmt==='story'?'on':''}" data-act="shareFmt" data-v="story">Historia</button></div><img src="${SHARE.url}" alt="" style="width:100%;border-radius:20px;display:block;box-shadow:var(--sh);max-height:62vh;object-fit:contain;background:#111"><button class="btn acc full bigbtn" data-act="shareGo">${icon('share')} Compartir imagen</button><button class="btn sec full" style="margin-top:8px" data-act="socPublish">👥 Publicar en la comunidad</button>`,true)}catch(e){toast('No se pudo crear la imagen')}}
 async function shareGo(){try{const c=SHARE.canvas;if(!c)return;const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'outfit.png',{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});ev('share')}catch(e){if(e.name!=='AbortError')throw e}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='outfit.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);ev('share')}catch(e){toast('No se pudo compartir')}}
@@ -1188,7 +1202,9 @@ const DAILY_X=[
  {id:'d_plan3',t:'Planifica 3 días de la semana',ev:'plan',n:3,c:20,ic:'🗓'},
  {id:'d_save2',t:'Guarda 2 outfits',ev:'save',n:2,c:15,ic:'★'},
  {id:'d_wash',t:'Marca una prenda como «A lavar»',ev:'wash',n:1,c:10,ic:'🧺'},
- {id:'d_shop',t:'Compra algo en la tienda',ev:'buy',n:1,c:15,ic:'🛍'}];
+ {id:'d_shop',t:'Compra algo en la tienda',ev:'buy',n:1,c:15,ic:'🛍'},
+ {id:'d_pub',t:'Publica un outfit en la comunidad',ev:'publish',n:1,c:25,ic:'👥'},
+ {id:'d_rsoc5',t:'Valora 5 outfits de la comunidad',ev:'rateSoc',n:5,c:20,ic:'⭐'}];
 const WEEKLY_X=[
  {id:'w_acc5',t:'Lleva complemento 5 días',ev:'wearAcc',n:5,c:100,ic:'🕶'},
  {id:'w_score9x3',t:'Consigue 3 outfits con nota 9 o más',ev:'score9',n:3,c:90,ic:'🏆'},
@@ -1571,12 +1587,12 @@ async function tripWx(t){
 async function tripGen(t){const out=[],avoid={};for(let k=0;k<t.days;k++){const r=generate({occ:t.occ,temp:t.temp,pool:t.items,avoid:{...avoid}});out.push(r?{pieces:r.pieces,why:r.why,occ:t.occ,temp:t.temp}:null);if(r)SLOTS.forEach(sl=>{const id=r.pieces[sl];if(id)avoid[id]=(avoid[id]||0)+.5})}t.outfits=out;await tripSave(t);ev('trip');ev('gen')}
 
 /* ========== resumen del mes, novedades y trucos ========== */
-const APPV='v13';
+const APPV='v14';
 const CHANGELOG=[
- '💍 Joyero aparte en el armario (relojes y joyas) y categoría nueva «Joya»: collar, pulsera, anillo o pendientes, que el muñeco también lleva.',
- '🔍 Toca el muñeco o cualquier prenda de un outfit para verla en grande. El lápiz sigue editando tu muñeco.',
- '📌 El outfit del inicio ya no cambia al salir y volver: se queda hasta que pidas otro.',
- '🧵 Ropa con más detalle: pespuntes, trabillas, bolsillos, pliegues de codo y rodilla, bigotes del vaquero y tirador de cremallera.'];
+ '👥 Nueva pestaña Social: crea tu cuenta, añade amigos y publica tus outfits (con foto real si quieres).',
+ '⭐ Valora los outfits de los demás deslizando o con nota del 1 al 10.',
+ '🏆 Retos con ranking: el primero, «Bambas de un color exótico».',
+ '🔒 Las cuentas nuevas las aprueba el administrador. Tu armario sigue guardado solo en tu móvil.'];
 const TIPS=[
  {t:'Toca el maniquí de cualquier outfit para personalizar tu muñeco y ponerle tu cara.',a:'avatar',b:'Probar'},
  {t:'¿Te vas de viaje? Prepara la maleta y te hago los outfits con lo que lleves.',a:'trips',b:'Hacer maleta'},
@@ -1717,6 +1733,136 @@ async function open360(o){await t3();if(!T3){toast('Tu móvil no puede mostrar e
  if(V3V)V3V.dispose();V3V=T3.viewer($('#v3d'),specFig(o));V3V.o=o}
 function openLB(body,act){$('#lbBody').innerHTML=body;$('#lbAct').innerHTML=act||'';$('#lb').classList.remove('hidden');requestAnimationFrame(()=>$('#lb').classList.add('on'))}
 function closeLB(){const l=$('#lb');l.classList.remove('on');setTimeout(()=>l.classList.add('hidden'),180)}
+/* ========== comunidad (Supabase) ========== */
+const SBURL='https://coypewdwldptcnfwullh.supabase.co',SBKEY='sb_publishable_D_M_l3BWbsiEyXAkcbpYSQ_IzJBzSVU';
+let SB=null,SBP=null,ME=null,MYP=null;
+const SOC={seg:'feed',auth:'login',ready:false,busy:false,data:{},err:null,swipeI:0};
+const PUB={o:null,title:'',img:null,real:null,cap:'',vis:'friends',ev:null};
+function sbLoad(){if(!SBP)SBP=new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement('script');s.src='lib/supabase.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)}).then(()=>{SB=window.supabase.createClient(SBURL,SBKEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'armario-auth'}});return SB});return SBP}
+async function sbInit(){try{await sbLoad();const{data}=await SB.auth.getSession();ME=data.session?.user||null;await sbProfile();SOC.ready=true}catch(e){SOC.err='No se pudo conectar. Revisa la conexión.';SOC.ready=true}if(tab==='soc')render()}
+async function sbProfile(){MYP=null;if(!ME)return;const{data}=await SB.from('profiles').select('*').eq('id',ME.id).maybeSingle();MYP=data}
+const sbUrl=p=>p?SB.storage.from('posts').getPublicUrl(p).data.publicUrl:'';
+const sbErr=e=>{const m=(e&&(e.message||e.error_description||e))+'';return/Invalid login/i.test(m)?'Correo o contraseña incorrectos':/already registered|already been registered/i.test(m)?'Ese correo ya tiene cuenta':/Database error saving new user|duplicate key|profiles_username_key/i.test(m)?'Ese nombre de usuario ya existe':/Password should be at least/i.test(m)?'La contraseña debe tener al menos 6 caracteres':/rate limit/i.test(m)?'Demasiados intentos, espera un poco':/Failed to fetch|NetworkError|network/i.test(m)?'Sin conexión':m};
+const tAgo=t=>{const s=(Date.now()-new Date(t))/1000;return s<60?'ahora':s<3600?`hace ${Math.floor(s/60)} min`:s<86400?`hace ${Math.floor(s/3600)} h`:s<604800?`hace ${Math.floor(s/86400)} d`:new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})};
+const uAv=(name,sz=38)=>`<span class="uav" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px;background:hsl(${[...(name||'?')].reduce((a,c)=>a+c.charCodeAt(0),0)%360} 70% 80%)">${esc((name||'?')[0].toUpperCase())}</span>`;
+async function socLoad(seg,force){if(!force&&SOC.data[seg])return;if(SOC.busy)return;SOC.busy=true;try{
+ if(seg==='feed'){const{data,error}=await SB.from('posts').select('*,profiles(username,display_name),ratings(score,user_id),events(title)').order('created_at',{ascending:false}).limit(40);if(error)throw error;SOC.data.feed=data||[]}
+ if(seg==='rate'){const{data,error}=await SB.from('posts').select('*,profiles(username),ratings(score,user_id)').neq('user_id',ME.id).order('created_at',{ascending:false}).limit(80);if(error)throw error;SOC.data.rate=(data||[]).filter(p=>!(p.ratings||[]).some(r=>r.user_id===ME.id));SOC.swipeI=0}
+ if(seg==='ev'){const{data,error}=await SB.from('events').select('*').order('ends_at',{ascending:true});if(error)throw error;SOC.data.ev=data||[]}
+ if(seg==='friends'){const{data,error}=await SB.from('friendships').select('requester,addressee,status,req:profiles!friendships_requester_fkey(username),adr:profiles!friendships_addressee_fkey(username)');if(error)throw error;SOC.data.friends=data||[]}
+ if(seg==='admin'){const{data,error}=await SB.from('profiles').select('*').order('created_at',{ascending:false});if(error)throw error;SOC.data.admin=data||[]}
+}catch(e){toast(sbErr(e))}SOC.busy=false;if(tab==='soc')render()}
+function vSoc(){
+ let h=`<div class="topbar"><div><div class="eyebrow">Comunidad</div><h1>Armario Social</h1></div>${ME&&MYP?`<button class="hbtn" data-act="socMe" aria-label="Mi cuenta">${uAv(MYP.username,40)}</button>`:''}</div>`;
+ if(DEMO)return h+`<div class="card">La comunidad no está disponible en el modo demo.</div>`;
+ if(!SOC.ready){sbInit();return h+`<div class="empty-state">Conectando…</div>`}
+ if(SOC.err)return h+`<div class="card">${esc(SOC.err)}<button class="btn full" style="margin-top:12px" data-act="socRetry">Reintentar</button></div>`;
+ if(!ME){const reg=SOC.auth==='reg';return h+`<div class="card soc-auth"><div class="seg"><button class="${!reg?'on':''}" data-act="socAuthMode" data-v="login">Entrar</button><button class="${reg?'on':''}" data-act="socAuthMode" data-v="reg">Crear cuenta</button></div>
+  <p class="sub">${reg?'Crea tu cuenta para publicar outfits, añadir amigos, valorar looks y participar en retos. Tu armario sigue guardado solo en tu móvil.':'Entra con tu correo y contraseña.'}</p>
+  ${reg?`<div class="field"><label>Nombre de usuario</label><input class="in" id="sUser" autocomplete="username" autocapitalize="none" maxlength="20" placeholder="ruben_fits"></div>`:''}
+  <div class="field"><label>Correo</label><input class="in" id="sMail" type="email" autocomplete="email" autocapitalize="none" placeholder="tu@correo.com"></div>
+  <div class="field"><label>Contraseña</label><input class="in" id="sPass" type="password" autocomplete="${reg?'new-password':'current-password'}" placeholder="${reg?'Mínimo 6 caracteres':''}"></div>
+  <button class="btn acc full bigbtn" data-act="${reg?'socSignUp':'socSignIn'}">${reg?'Crear cuenta':'Entrar'}</button>${reg?'<p class="sub small" style="margin-top:10px">Las cuentas nuevas las aprueba el administrador antes de poder usar la comunidad.</p>':''}</div>`}
+ if(!MYP)return h+`<div class="empty-state">Cargando tu perfil…</div>`;
+ if(!MYP.approved)return h+`<div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:42px">⏳</div><div class="ftitle sm" style="margin:8px 0">Cuenta pendiente de aprobación</div><p class="sub">Hola, <b>@${esc(MYP.username)}</b>. En cuanto el administrador apruebe tu cuenta podrás entrar en la comunidad.</p><button class="btn acc full" data-act="socCheck">Comprobar ahora</button><button class="btn sec full" style="margin-top:8px" data-act="socOut">Cerrar sesión</button></div>`;
+ const segs=[['feed','Inicio'],['rate','Valorar'],['ev','Retos'],['friends','Amigos'],...(MYP.is_admin?[['admin','Admin']]:[])];
+ h+=`<div class="seg scroll soc-seg">${segs.map(([k,n])=>`<button class="${SOC.seg===k?'on':''}" data-act="socSeg" data-v="${k}">${n}${k==='admin'&&SOC.pending?` <span class="badge">${SOC.pending}</span>`:''}</button>`).join('')}</div>`;
+ const d=SOC.data[SOC.seg];if(!d){socLoad(SOC.seg);return h+`<div class="empty-state">Cargando…</div>`}
+ return h+({feed:socFeed,rate:socRate,ev:socEvents,friends:socFriends,admin:socAdmin})[SOC.seg](d);
+}
+function postCard(p){const rs=p.ratings||[],avg=rs.length?rs.reduce((a,r)=>a+r.score,0)/rs.length:null,mine=rs.find(r=>r.user_id===ME.id),own=p.user_id===ME.id,o=p.outfit||{};
+ return`<section class="feed post"><div class="phd">${uAv(p.profiles?.username)}<div style="flex:1;min-width:0"><b>@${esc(p.profiles?.username||'')}</b><div class="sub small">${tAgo(p.created_at)}${p.events?` · 🏆 ${esc(p.events.title)}`:''}${p.visibility==='all'?' · 🌍':''}</div></div>${own||MYP.is_admin?`<button class="btn sec sm" data-act="socDelPost" data-id="${p.id}">Borrar</button>`:''}</div>
+  <div class="pimg" data-act="socImg" data-u="${esc(sbUrl(p.image_path))}"><img src="${esc(sbUrl(p.image_path))}" alt="" loading="lazy"></div>
+  ${p.real_photo_path?`<button class="btn sec full" style="margin-top:8px" data-act="socImg" data-u="${esc(sbUrl(p.real_photo_path))}">📷 Ver cómo le queda de verdad</button>`:''}
+  <div class="fbody">${p.caption?`<p style="margin:0 0 10px">${esc(p.caption)}</p>`:''}<div class="row between"><div class="pscore">${avg!=null?`<b>${fmt1(avg)}</b> <span class="sub small">· ${rs.length} ${rs.length===1?'voto':'votos'}</span>`:'<span class="sub small">Sin votos aún</span>'}</div>${o.score?`<span class="sub small">Nota de la app: ${fmt1(o.score)}</span>`:''}</div>
+  ${own?'':`<div class="rate10">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${mine&&mine.score===n?'on':''}" data-act="socRateP" data-id="${p.id}" data-v="${n}">${n}</button>`).join('')}</div>`}</div></section>`}
+function socFeed(d){let h=`<div class="row" style="gap:8px;margin:4px 0 14px"><button class="btn acc" style="flex:1" data-act="socPublishPick">${icon('plus')} Publicar outfit</button><button class="btn sec" data-act="socRefresh" aria-label="Actualizar">↻</button></div>`;
+ if(!d.length)return h+`<div class="card" style="text-align:center"><div style="font-size:40px">👋</div><p class="sub">Aún no hay outfits. Publica el tuyo o añade amigos en «Amigos».</p></div>`;
+ return h+d.map(postCard).join('')}
+function socRate(d){const p=d[SOC.swipeI];if(!p)return`<div class="card" style="text-align:center;padding:26px"><div style="font-size:42px">🎉</div><p class="sub">Has valorado todos los outfits nuevos. Vuelve más tarde.</p><button class="btn full" data-act="socRefresh">Buscar más</button></div>`;
+ return`<p class="sub" style="margin-top:0">Desliza a la derecha si te gusta y a la izquierda si no, o pon una nota del 1 al 10.</p><div class="swwrap"><div class="swcard" id="socard" data-id="${p.id}"><div class="phd">${uAv(p.profiles?.username,32)}<b>@${esc(p.profiles?.username||'')}</b></div><div class="pimg"><img src="${esc(sbUrl(p.image_path))}" alt="" draggable="false"></div>${p.caption?`<p class="sub" style="margin:8px 4px 0">${esc(p.caption)}</p>`:''}<div class="swlbl like">ME GUSTA</div><div class="swlbl nope">PASO</div></div></div>
+ <div class="rate10" style="margin-top:12px">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-act="socRateS" data-v="${n}">${n}</button>`).join('')}</div><div class="row" style="justify-content:center;gap:28px;margin-top:12px"><button class="swbtn no" data-act="socRateS" data-v="3" aria-label="No me gusta">✕</button><button class="swbtn yes" data-act="socRateS" data-v="8" aria-label="Me gusta">♥</button></div><p class="sub small" style="text-align:center">${d.length-SOC.swipeI} por valorar</p>`}
+function socEvents(d){const now=Date.now(),act=d.filter(e=>new Date(e.ends_at)>now),old=d.filter(e=>new Date(e.ends_at)<=now).slice(-5).reverse();
+ let h=MYP.is_admin?`<button class="btn full" style="margin-bottom:12px" data-act="socNewEv">${icon('plus')} Nuevo reto</button>`:'';
+ h+=act.length?act.map(e=>{const left=Math.max(0,Math.ceil((new Date(e.ends_at)-now)/864e5));return`<section class="feed evc"><div class="fbody"><div class="eyebrow">Reto · quedan ${left} ${left===1?'día':'días'}</div><div class="ftitle sm">${esc(e.title)}</div><p class="sub">${esc(e.description||'')}</p><div class="row" style="gap:8px"><button class="btn acc" style="flex:1" data-act="socJoin" data-id="${e.id}">Participar</button><button class="btn sec" style="flex:1" data-act="socRank" data-id="${e.id}">🏆 Ranking</button></div></div></section>`}).join(''):`<div class="card">No hay retos activos ahora mismo.</div>`;
+ if(old.length)h+=`<h2>Terminados</h2>`+old.map(e=>`<div class="card row between" style="margin-bottom:8px"><span>${esc(e.title)}</span><button class="btn sec sm" data-act="socRank" data-id="${e.id}">Ranking</button></div>`).join('');
+ return h}
+function socFriends(d){const me=ME.id,inc=d.filter(f=>f.status==='pending'&&f.addressee===me),out=d.filter(f=>f.status==='pending'&&f.requester===me),fr=d.filter(f=>f.status==='accepted');
+ let h=`<div class="card"><div class="lbl">Buscar por nombre de usuario</div><div class="row" style="gap:8px"><input class="in" id="sFind" autocapitalize="none" placeholder="usuario" style="flex:1"><button class="btn acc" data-act="socFind">Buscar</button></div><div id="sFindRes"></div></div>`;
+ if(inc.length)h+=`<h2>Solicitudes</h2>`+inc.map(f=>`<div class="card row between" style="margin-bottom:8px"><div class="row" style="gap:10px">${uAv(f.req?.username)}<b>@${esc(f.req?.username||'')}</b></div><div class="row" style="gap:6px"><button class="btn acc sm" data-act="socAccept" data-id="${f.requester}">Aceptar</button><button class="btn sec sm" data-act="socUnfriend" data-a="${f.requester}" data-b="${me}">✕</button></div></div>`).join('');
+ h+=`<h2>Amigos · ${fr.length}</h2>`+(fr.length?fr.map(f=>{const o=f.requester===me?f.adr:f.req,oid=f.requester===me?f.addressee:f.requester;return`<div class="card row between" style="margin-bottom:8px"><div class="row" style="gap:10px">${uAv(o?.username)}<b>@${esc(o?.username||'')}</b></div><button class="btn sec sm" data-act="socUnfriend" data-a="${f.requester}" data-b="${f.addressee}">Quitar</button></div>`}).join(''):`<div class="sub">Todavía no tienes amigos aquí. Busca a alguien por su usuario.</div>`);
+ if(out.length)h+=`<h2>Enviadas</h2>`+out.map(f=>`<div class="card row between" style="margin-bottom:8px"><span>@${esc(f.adr?.username||'')}</span><span class="sub small">Pendiente</span></div>`).join('');
+ return h}
+function socAdmin(d){const pend=d.filter(p=>!p.approved),ok=d.filter(p=>p.approved);SOC.pending=pend.length;
+ return`<h2>Pendientes · ${pend.length}</h2>`+(pend.length?pend.map(p=>`<div class="card row between" style="margin-bottom:8px"><div class="row" style="gap:10px">${uAv(p.username)}<div><b>@${esc(p.username)}</b><div class="sub small">${tAgo(p.created_at)}</div></div></div><div class="row" style="gap:6px"><button class="btn acc sm" data-act="socApprove" data-id="${p.id}">Aprobar</button><button class="btn sec sm" data-act="socReject" data-id="${p.id}">Rechazar</button></div></div>`).join(''):`<div class="sub">No hay cuentas esperando.</div>`)+
+ `<h2>Usuarios · ${ok.length}</h2>`+ok.map(p=>`<div class="card row between" style="margin-bottom:8px"><div class="row" style="gap:10px">${uAv(p.username)}<b>@${esc(p.username)}</b>${p.is_admin?' <span class="sub small">admin</span>':''}</div>${p.is_admin?'':`<button class="btn sec sm" data-act="socReject" data-id="${p.id}">Expulsar</button>`}</div>`).join('')}
+/* publicar */
+function snapOutfit(o){const pc={};SLOTS.forEach(sl=>{const it=o.pieces[sl]&&byId(o.pieces[sl]);if(it)pc[sl]={cat:it.cat,color:it.color,hex:it.hex||null,nombre:it.nombre,marca:it.marca||''}});return{pieces:pc,extra:(o.extra||[]).map(byId).filter(Boolean).map(it=>({cat:it.cat,color:it.color,nombre:it.nombre})),score:analyzeOutfit(o.pieces,o).score,occ:o.occ||null}}
+async function openPublish(o,title,evId){if(!ME||!MYP||!MYP.approved){tab='soc';closeSheet();render();toast('Entra en la comunidad para publicar');return}
+ Object.assign(PUB,{o,title:title||'Mi outfit',img:null,real:null,cap:'',vis:'friends',ev:evId||null});openSheet(`<div class="empty-state">Preparando la imagen…</div>`);
+ try{const c=await makeShare(o,PUB.title,'post');const s=document.createElement('canvas');s.width=720;s.height=900;s.getContext('2d').drawImage(c,0,0,720,900);PUB.img=s.toDataURL('image/jpeg',.82)}catch{toast('No se pudo crear la imagen');closeSheet();return}
+ if(!SOC.data.ev)await socLoad('ev');renderPublish()}
+function renderPublish(){const evs=(SOC.data.ev||[]).filter(e=>new Date(e.ends_at)>Date.now());
+ openSheet(`<div class="row between"><h2 style="margin:6px 0">Publicar outfit</h2><button class="btn sec sm" data-act="close">Cerrar</button></div><img src="${PUB.img}" alt="" style="width:100%;border-radius:18px;display:block;box-shadow:var(--sh)">
+ <div class="field" style="margin-top:12px"><label>Texto (opcional)</label><textarea class="in" id="pCap" maxlength="280" rows="2" placeholder="¿Qué te parece?">${esc(PUB.cap)}</textarea></div>
+ <div class="field"><span class="lbl">Foto real con el outfit puesto (opcional)</span>${PUB.real?`<div class="row" style="gap:10px;align-items:center"><img src="${PUB.real}" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:10px"><button class="btn sec sm" data-act="pubRealDel">Quitar</button></div>`:`<div class="row" style="gap:8px"><button class="btn sec" data-act="pubReal" data-v="cam">${icon('camera')} Hacer foto</button><button class="btn sec" data-act="pubReal" data-v="gal">Galería</button></div>`}</div>
+ <div class="field"><span class="lbl">Quién lo ve</span><div class="chips"><button class="chip ${PUB.vis==='friends'?'on':''}" data-act="pubVis" data-v="friends">Mis amigos</button><button class="chip ${PUB.vis==='all'?'on':''}" data-act="pubVis" data-v="all">Toda la comunidad</button></div></div>
+ ${evs.length?`<div class="field"><span class="lbl">Participar en un reto</span><div class="chips"><button class="chip ${!PUB.ev?'on':''}" data-act="pubEv" data-v="">Ninguno</button>${evs.map(e=>`<button class="chip ${String(PUB.ev)===String(e.id)?'on':''}" data-act="pubEv" data-v="${e.id}">🏆 ${esc(e.title)}</button>`).join('')}</div></div>`:''}
+ <button class="btn acc full bigbtn" data-act="pubGo">Publicar</button>`,true)}
+async function pubGo(){const cap=($('#pCap')?.value||'').trim();const btn=$('#sheetBody [data-act=pubGo]');if(btn){btn.disabled=true;btn.textContent='Publicando…'}
+ try{const ts=Date.now(),up=async(data,name)=>{const b=await(await fetch(data)).blob();const path=`${ME.id}/${name}`;const{error}=await SB.storage.from('posts').upload(path,b,{contentType:'image/jpeg',upsert:false});if(error)throw error;return path};
+  const img=await up(PUB.img,`${ts}.jpg`),real=PUB.real?await up(PUB.real,`${ts}_real.jpg`):null;
+  const{error}=await SB.from('posts').insert({user_id:ME.id,outfit:snapOutfit(PUB.o),image_path:img,real_photo_path:real,caption:cap||null,event_id:PUB.ev?+PUB.ev:null,visibility:PUB.ev?'all':PUB.vis});if(error)throw error;
+  closeSheet();toast('¡Publicado!');ev('publish');SOC.data={};SOC.seg=PUB.ev?'ev':'feed';tab='soc';render()}catch(e){toast(sbErr(e));if(btn){btn.disabled=false;btn.textContent='Publicar'}}}
+function pickOutfitForPublish(evId){const opts=[];if(HOME)opts.push(['home','Outfit de hoy',HOME]);if(OB.cur)opts.push(['ob','El último que generaste',OB.cur]);S.outfits.slice(0,12).forEach(o=>opts.push(['s'+o.id,o.name||'Outfit guardado',o]));
+ if(!opts.length){toast('Genera o guarda un outfit primero');return}
+ SOC.pick=opts;openSheet(`<div class="row between"><h2 style="margin:6px 0">¿Qué outfit publicas?</h2><button class="btn sec sm" data-act="close">Cerrar</button></div><div class="pickgrid">${opts.map(([k,n,o],i)=>`<button class="pickc" data-act="socPickGo" data-i="${i}" data-e="${evId||''}"><div class="pkimg">${mannequinSVG(o)}</div><div class="nm">${esc(n)}</div></button>`).join('')}</div>`)}
+/* gesto de deslizar para valorar */
+{let sx=null,dx=0;document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#socard');if(!c)return;sx=e.clientX;dx=0;c.style.transition='none';try{c.setPointerCapture(e.pointerId)}catch{}});
+ document.addEventListener('pointermove',e=>{if(sx==null)return;const c=$('#socard');if(!c)return;dx=e.clientX-sx;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;c.classList.toggle('l',dx>40);c.classList.toggle('n',dx<-40)});
+ const end=()=>{if(sx==null)return;sx=null;const c=$('#socard');if(!c)return;if(Math.abs(dx)>90)socSwipeVote(dx>0?8:3);else{c.style.transition='transform .2s';c.style.transform='';c.classList.remove('l','n')}};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)}
+async function socSwipeVote(v){const c=$('#socard');if(!c)return;const id=+c.dataset.id;c.style.transition='transform .28s ease,opacity .28s';c.style.transform=`translateX(${(v>=6?1:-1)*420}px) rotate(${(v>=6?1:-1)*18}deg)`;c.style.opacity='0';
+ const{error}=await SB.from('ratings').upsert({post_id:id,user_id:ME.id,score:v});if(error){toast(sbErr(error));c.style.transform='';c.style.opacity='1';return}ev('rateSoc');await new Promise(r=>setTimeout(r,220));SOC.swipeI++;delete SOC.data.feed;render()}
+const SOC_ACT={
+ socRetry:()=>{SOC.err=null;SOC.ready=false;SBP=null;render()},
+ socAuthMode:d=>{SOC.auth=d.v;render()},
+ socSignIn:async()=>{const em=$('#sMail').value.trim(),pw=$('#sPass').value;if(!em||!pw)return toast('Pon correo y contraseña');const{data,error}=await SB.auth.signInWithPassword({email:em,password:pw});if(error)return toast(sbErr(error));ME=data.user;await sbProfile();SOC.data={};render()},
+ socSignUp:async()=>{const un=$('#sUser').value.trim().toLowerCase(),em=$('#sMail').value.trim(),pw=$('#sPass').value;if(!/^[a-z0-9_.]{3,20}$/.test(un))return toast('Usuario: 3-20 letras, números, _ o .');if(!em||pw.length<6)return toast('Revisa el correo y la contraseña (mínimo 6)');
+  const{data:ex}=await SB.rpc('username_taken',{u:un}).then(r=>r,()=>({data:false}));if(ex===true)return toast('Ese nombre de usuario ya existe');
+  const{data,error}=await SB.auth.signUp({email:em,password:pw,options:{data:{username:un,display_name:un}}});if(error)return toast(sbErr(error));ME=data.user;if(!data.session){const r=await SB.auth.signInWithPassword({email:em,password:pw});if(r.error)return toast(sbErr(r.error));ME=r.data.user}await sbProfile();SOC.data={};render();toast(MYP&&MYP.approved?'¡Cuenta creada!':'Cuenta creada: falta la aprobación')},
+ socCheck:async()=>{await sbProfile();render();if(MYP&&!MYP.approved)toast('Todavía pendiente')},
+ socOut:async()=>{await SB.auth.signOut();ME=null;MYP=null;SOC.data={};closeSheet();render()},
+ socMe:()=>openSheet(`<div class="row between"><h2 style="margin:6px 0">Mi cuenta</h2><button class="btn sec sm" data-act="close">Cerrar</button></div><div class="card row" style="gap:12px">${uAv(MYP.username,52)}<div><b>@${esc(MYP.username)}</b><div class="sub small">${esc(ME.email||'')}</div></div></div><button class="btn full" style="margin-top:12px" data-act="socOut">Cerrar sesión</button><button class="btn sec full" style="margin-top:8px;color:#d93025" data-act="socDelMe">Borrar mi cuenta de la comunidad</button><p class="sub small">Borrar la cuenta elimina tus publicaciones, votos y amistades. Tu armario del móvil no se toca.</p>`),
+ socDelMe:async()=>{if(!confirm('¿Borrar tu cuenta de la comunidad, con tus publicaciones y votos? No se puede deshacer. Tu armario del móvil no se toca.'))return;const{error}=await SB.rpc('delete_me');if(error)return toast(sbErr(error));await SB.auth.signOut();ME=null;MYP=null;SOC.data={};closeSheet();render();toast('Cuenta borrada')},
+ socSeg:d=>{SOC.seg=d.v;render()},
+ socRefresh:()=>{socLoad(SOC.seg,true)},
+ socImg:d=>{if(d.u)openLB(`<div class="lbimg" style="aspect-ratio:auto;max-height:76vh"><img src="${esc(d.u)}" alt=""></div>`,'')},
+ socRateP:async d=>{const{error}=await SB.from('ratings').upsert({post_id:+d.id,user_id:ME.id,score:+d.v});if(error)return toast(sbErr(error));ev('rateSoc');const p=(SOC.data.feed||[]).find(x=>x.id===+d.id);if(p){p.ratings=(p.ratings||[]).filter(r=>r.user_id!==ME.id).concat([{score:+d.v,user_id:ME.id}])}render()},
+ socRateS:d=>socSwipeVote(+d.v),
+ socDelPost:async d=>{if(!confirm('¿Borrar esta publicación?'))return;const p=(SOC.data.feed||[]).find(x=>x.id===+d.id);const{error}=await SB.from('posts').delete().eq('id',+d.id);if(error)return toast(sbErr(error));if(p&&p.user_id===ME.id){const paths=[p.image_path,p.real_photo_path].filter(Boolean);if(paths.length)await SB.storage.from('posts').remove(paths)}SOC.data.feed=(SOC.data.feed||[]).filter(x=>x.id!==+d.id);render()},
+ socPublishPick:()=>pickOutfitForPublish(null),
+ socJoin:d=>pickOutfitForPublish(d.id),
+ socPickGo:d=>{const o=SOC.pick&&SOC.pick[+d.i];if(o)openPublish(o[2],o[1],d.e||null)},
+ socPublish:()=>{if(SHARE.o)openPublish(SHARE.o,SHARE.t,null)},
+ pubVis:d=>{PUB.cap=$('#pCap')?.value||'';PUB.vis=d.v;renderPublish()},
+ pubEv:d=>{PUB.cap=$('#pCap')?.value||'';PUB.ev=d.v||null;renderPublish()},
+ pubReal:d=>{PUB.cap=$('#pCap')?.value||'';photoTarget='soc';$(d.v==='cam'?'#fileCam':'#fileGal').click()},
+ pubRealDel:()=>{PUB.cap=$('#pCap')?.value||'';PUB.real=null;renderPublish()},
+ pubGo:()=>pubGo(),
+ socRank:async d=>{openSheet(`<div class="empty-state">Cargando ranking…</div>`);const[{data:ev},{data:rk,error}]=await Promise.all([SB.from('events').select('*').eq('id',+d.id).maybeSingle(),SB.from('event_ranking').select('*').eq('event_id',+d.id)]);if(error)return toast(sbErr(error));
+  const ids=(rk||[]).map(r=>r.post_id);let imgs={};if(ids.length){const{data:ps}=await SB.from('posts').select('id,image_path').in('id',ids);(ps||[]).forEach(p=>imgs[p.id]=p.image_path)}
+  const list=(rk||[]).sort((a,b)=>(b.avg_score??-1)-(a.avg_score??-1)||b.votes-a.votes);
+  openSheet(`<div class="row between"><h2 style="margin:6px 0">🏆 ${esc(ev?.title||'Ranking')}</h2><button class="btn sec sm" data-act="close">Cerrar</button></div>${list.length?list.map((r,i)=>`<div class="rankr"><div class="rkn">${i<3?['🥇','🥈','🥉'][i]:i+1}</div><img src="${esc(sbUrl(imgs[r.post_id]))}" alt="" data-act="socImg" data-u="${esc(sbUrl(imgs[r.post_id]))}"><div style="flex:1"><b>@${esc(r.username)}</b><div class="sub small">${r.votes} ${r.votes==1?'voto':'votos'}</div></div><div class="rks">${r.avg_score!=null?fmt1(+r.avg_score):'–'}</div></div>`).join(''):`<div class="empty-state">Aún no participa nadie. ¡Sé el primero!</div>`}`,true)},
+ socNewEv:()=>openSheet(`<div class="row between"><h2 style="margin:6px 0">Nuevo reto</h2><button class="btn sec sm" data-act="close">Cerrar</button></div><div class="field"><label>Título</label><input class="in" id="eT" maxlength="60" placeholder="El mejor outfit con…"></div><div class="field"><label>Descripción</label><textarea class="in" id="eD" rows="3" maxlength="300"></textarea></div><div class="field"><label>Días que dura</label><input class="in" id="eN" type="number" min="1" max="60" value="7"></div><button class="btn acc full bigbtn" data-act="socNewEvGo">Crear reto</button>`),
+ socNewEvGo:async()=>{const t=$('#eT').value.trim(),dsc=$('#eD').value.trim(),n=Math.max(1,Math.min(60,+$('#eN').value||7));if(!t)return toast('Pon un título');const{error}=await SB.from('events').insert({title:t,description:dsc,ends_at:new Date(Date.now()+n*864e5).toISOString(),created_by:ME.id});if(error)return toast(sbErr(error));closeSheet();delete SOC.data.ev;toast('Reto creado');render()},
+ socFind:async()=>{const q=$('#sFind').value.trim().toLowerCase();if(q.length<2)return toast('Escribe al menos 2 letras');const{data,error}=await SB.from('profiles').select('id,username').ilike('username',`%${q}%`).neq('id',ME.id).limit(10);if(error)return toast(sbErr(error));const fr=SOC.data.friends||[],rel=id=>fr.find(f=>f.requester===id||f.addressee===id);
+  $('#sFindRes').innerHTML=(data||[]).length?data.map(u=>{const r=rel(u.id);return`<div class="row between" style="margin-top:10px"><div class="row" style="gap:10px">${uAv(u.username,32)}<b>@${esc(u.username)}</b></div>${r?`<span class="sub small">${r.status==='accepted'?'Amigos':'Pendiente'}</span>`:`<button class="btn acc sm" data-act="socAdd" data-id="${u.id}">Añadir</button>`}</div>`}).join(''):'<div class="sub" style="margin-top:10px">No hay nadie con ese usuario.</div>'},
+ socAdd:async d=>{const{error}=await SB.from('friendships').insert({requester:ME.id,addressee:d.id});if(error)return toast(sbErr(error));toast('Solicitud enviada');socLoad('friends',true)},
+ socAccept:async d=>{const{error}=await SB.from('friendships').update({status:'accepted'}).eq('requester',d.id).eq('addressee',ME.id);if(error)return toast(sbErr(error));toast('¡Ahora sois amigos!');ev('friend');SOC.data.feed=null;socLoad('friends',true)},
+ socUnfriend:async d=>{const{error}=await SB.from('friendships').delete().eq('requester',d.a).eq('addressee',d.b);if(error)return toast(sbErr(error));socLoad('friends',true)},
+ socApprove:async d=>{const{error}=await SB.from('profiles').update({approved:true}).eq('id',d.id);if(error)return toast(sbErr(error));toast('Cuenta aprobada');socLoad('admin',true)},
+ socReject:async d=>{if(!confirm('¿Eliminar esta cuenta de la comunidad?'))return;const{error}=await SB.rpc('admin_delete_user',{uid:d.id});if(error)return toast(sbErr(error));socLoad('admin',true)}};
+
 /* ========== probador ========== */
 let SWP=null;
 function openSwipe(){SWP={n:0,likes:0,cur:null};nextSwipe()}
@@ -1788,7 +1934,7 @@ const openFaceSheet=keep=>openSheet(vFace(),keep);
 function fixScroll(){requestAnimationFrame(()=>{const mx=Math.max(0,document.documentElement.scrollHeight-innerHeight);if(scrollY>mx)scrollTo(0,mx)})}
 function render(){fixScroll();
  document.querySelectorAll('#nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
- const v=$('#view');v.innerHTML=({home:vHome,arm:vArm,out:vOut,prof:vProf,trip:vTrips})[tab]();if(render.last!==tab){v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');render.last=tab}
+ const v=$('#view');v.innerHTML=({home:vHome,arm:vArm,out:vOut,prof:vProf,trip:vTrips,soc:vSoc})[tab]();if(render.last!==tab){v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');render.last=tab}
 }
 function vWelcome(){return`<div class="welcome"><div class="eyebrow">Bienvenido a Armario</div><h1>Tu armario.<br>Tu estilo.</h1><p class="sub" style="font-size:16px;margin:16px 0 8px;line-height:1.5">Guarda tu ropa, deja que la app te prepare outfits y planifica tu semana. Cumple retos, gana monedas y decora tu habitación.</p><div class="field"><label>¿Cómo te llamas?</label><input class="in" id="wName" placeholder="Tu nombre" value="${esc(P().nombre||'')}"></div><div class="field"><label>Tu muñeco es…</label><div class="chips">${[['h','Chico'],['m','Chica']].map(([v,n])=>`<button class="chip ${(P().gender||'h')===v?'on':''}" data-act="wGender" data-v="${v}">${n}</button>`).join('')}</div></div><button class="btn acc bigbtn" data-act="welcome">Empezar</button><button class="btn sec full" style="margin-top:10px" data-act="demo">Ver una demo sin subir nada</button></div>`}
 function vHome(){
@@ -2280,12 +2426,13 @@ document.addEventListener('change',async e=>{
   try{const{data,color,hex}=await processPhoto(file);
    if(photoTarget==='form'&&FORM){FORM.foto=data;if(hex&&!FORM._colManual)FORM.hex=hex;if(!FORM._colT&&color){FORM.color=color;toast('Color detectado: '+COL[color].n)}if(!FORM.id&&(FORM.step||3)===1){FORM.step=2;FORM._det=null;renderForm(false);if(S.meta.autoDet)detectType()}else{FORM._det=null;renderForm()}}
    else if(photoTarget==='rate'){RATE.foto=data;RATE.result=null;render()}
+   else if(photoTarget==='soc'){PUB.real=data;renderPublish()}
   }catch{toast('No se pudo leer la imagen')}}
  if(t.id==='fileImp'){const file=t.files[0];t.value='';if(file)await importFile(file)}
 });
 
 /* ========== arranque ========== */
-async function init(){
+async function init(){Object.assign(ACT,SOC_ACT);
  try{db=await idbOpen()}catch(e){$('#view').innerHTML='<div class="empty-state">No se pudo abrir el almacenamiento del navegador. Si estás en modo privado, ábrela en modo normal.</div>';return}
  [S.items,S.outfits,S.colls]=await Promise.all([all('items'),all('outfits'),all('colls')]);
  let legacyWeek=null;(await all('kv')).forEach(o=>{if(o.id==='profile')S.prof=o;if(o.id==='meta')S.meta=o;if(o.id==='game')S.game=o;if(o.id==='wish')S.wish=o;if(String(o.id).startsWith('trip-'))S.trips[o.id]=o;if(o.id==='week')legacyWeek=o;if(String(o.id).startsWith('week-'))S.weeks[o.start]=o});

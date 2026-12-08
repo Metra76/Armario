@@ -24,10 +24,13 @@ $$;
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, username, display_name)
+  -- la cuenta del administrador (Juan) queda aprobada y como admin
+  insert into public.profiles (id, username, display_name, approved, is_admin)
   values (new.id,
-          coalesce(new.raw_user_meta_data->>'username', 'user_' || substr(new.id::text, 1, 8)),
-          coalesce(new.raw_user_meta_data->>'display_name', new.raw_user_meta_data->>'username'));
+          lower(coalesce(new.raw_user_meta_data->>'username', 'user_' || substr(new.id::text, 1, 8))),
+          coalesce(new.raw_user_meta_data->>'display_name', new.raw_user_meta_data->>'username'),
+          lower(new.email) = 'supremasos@gmail.com',
+          lower(new.email) = 'supremasos@gmail.com');
   return new;
 end $$;
 drop trigger if exists on_auth_user_created on auth.users;
@@ -163,6 +166,39 @@ drop policy if exists "borrar mis fotos" on storage.objects;
 create policy "borrar mis fotos" on storage.objects for delete to authenticated
   using (bucket_id = 'posts' and (storage.foldername(name))[1] = auth.uid()::text);
 
--- administrador: sustituir por el correo de Juan antes de ejecutar
--- update public.profiles set approved = true, is_admin = true
---   where id = (select id from auth.users where email = 'CORREO_DEL_ADMIN');
+-- borrar mi cuenta (y todo lo mío) desde la app
+create or replace function public.delete_me() returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  delete from auth.users where id = auth.uid();
+end $$;
+-- el administrador rechaza o expulsa una cuenta
+create or replace function public.admin_delete_user(uid uuid) returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_admin() then raise exception 'solo admin'; end if;
+  delete from auth.users where id = uid;
+end $$;
+revoke all on function public.delete_me() from public, anon;
+revoke all on function public.admin_delete_user(uuid) from public, anon;
+grant execute on function public.delete_me() to authenticated;
+grant execute on function public.admin_delete_user(uuid) to authenticated;
+
+-- permisos de la API (las políticas de arriba deciden qué filas)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.friendships, public.events, public.posts, public.ratings to authenticated;
+grant select on public.event_ranking to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.is_approved(), public.is_admin(), public.are_friends(uuid, uuid) to authenticated;
+
+-- primeros retos
+insert into public.events (title, description, ends_at) values
+ ('Bambas de un color exótico', 'Crea el mejor outfit con unas zapatillas de un color poco habitual (verde, naranja, lila, rosa…).', now() + interval '14 days'),
+ ('Total look monocromo', 'Un solo color de arriba abajo. Gana quien lo haga con más estilo.', now() + interval '14 days');
+
+-- comprobar si un nombre de usuario está libre (antes de registrarse)
+create or replace function public.username_taken(u text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where username = lower(u))
+$$;
+grant execute on function public.username_taken(text) to anon, authenticated;
